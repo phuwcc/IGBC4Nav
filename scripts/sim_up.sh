@@ -18,6 +18,9 @@ if [[ "${NVIDIA:-auto}" != 0 ]] && command -v nvidia-smi >/dev/null 2>&1; then
   export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __GL_THREADED_OPTIMIZATIONS=0
 fi
 MAP="${MAP:-/opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml}"
+# In the background: once AMCL and Gazebo are up, undock and set the AMCL initial pose
+# (until then AMCL warns "Please set the initial pose..." and Nav2 cannot finish activating).
+( source scripts/_env.sh ros && python scripts/sim_init_pose.py "${WORLD:-maze}" ) &
 exec ros2 launch clarify_nav/ros/launch/sim.launch.py map:="$MAP" world:="${WORLD:-maze}" \
   gui:="${GUI:-false}" rviz:="${1:-false}" start_clarify:="${2:-false}" \
   render_engine:="${RENDER_ENGINE:-ogre2}" headless_rendering:="${HEADLESS_RENDERING:-false}"
