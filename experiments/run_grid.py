@@ -63,21 +63,21 @@ def verify_frozen(frozen_path: Path, split: str) -> dict:
 def git_commit() -> str:
     try:
         c = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        dirty = (
-            subprocess.run(
+        # untracked or modified files in code/config/data make the run "dirty"
+        dirty = bool(
+            subprocess.check_output(
                 [
                     "git",
-                    "diff",
-                    "--quiet",
-                    "HEAD",
+                    "status",
+                    "--porcelain",
                     "--",
                     "clarify_nav",
                     "experiments",
                     "config",
                     "data",
-                ]
-            ).returncode
-            != 0
+                ],
+                text=True,
+            ).strip()
         )
         return c + ("-dirty" if dirty else "")
     except Exception:  # noqa: BLE001

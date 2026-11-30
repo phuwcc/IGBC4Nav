@@ -49,6 +49,18 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("nav2_delay", default_value="45.0"),
     ]
     env = [
+        # as in ros_gz_sim/gz_sim.launch.py: lets the server find libign_ros2_control-system.so
+        SetEnvironmentVariable(
+            "IGN_GAZEBO_SYSTEM_PLUGIN_PATH",
+            os.pathsep.join(
+                p
+                for p in (
+                    os.environ.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", ""),
+                    os.environ.get("LD_LIBRARY_PATH", ""),
+                )
+                if p
+            ),
+        ),
         SetEnvironmentVariable(
             "IGN_GAZEBO_RESOURCE_PATH",
             ":".join(

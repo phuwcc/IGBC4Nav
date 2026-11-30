@@ -28441,192 +28441,192 @@ window.STUDY = {
    "id": "meeting_room_a",
    "name": "Meeting Room A",
    "floor": "1",
-   "x": 2.0,
-   "y": 10.0,
+   "area": "west",
+   "landmark": "reception",
    "type": "meeting_room"
   },
   {
    "id": "meeting_room_b",
    "name": "Meeting Room B",
    "floor": "1",
-   "x": 24.0,
-   "y": 10.0,
+   "area": "east",
+   "landmark": "elevator",
    "type": "meeting_room"
   },
   {
    "id": "printer_room_1",
    "name": "Printer Room 1F",
    "floor": "1",
-   "x": 14.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "stairs",
    "type": "printer_room"
   },
   {
    "id": "restroom_1",
    "name": "Restroom 1F",
    "floor": "1",
-   "x": 26.0,
-   "y": 6.0,
+   "area": "east",
+   "landmark": "elevator",
    "type": "restroom"
   },
   {
    "id": "reception_desk",
    "name": "Reception",
    "floor": "1",
-   "x": 14.0,
-   "y": 1.5,
+   "area": "south",
+   "landmark": "entrance",
    "type": "reception"
   },
   {
    "id": "main_entrance",
    "name": "Main Entrance",
    "floor": "1",
-   "x": 15.0,
-   "y": 0.5,
+   "area": "south",
+   "landmark": "reception",
    "type": "entrance"
   },
   {
    "id": "cafeteria",
    "name": "Cafeteria",
    "floor": "1",
-   "x": 4.0,
-   "y": 4.0,
+   "area": "west",
+   "landmark": "kitchen",
    "type": "cafeteria"
   },
   {
    "id": "server_room",
    "name": "Server Room",
    "floor": "1",
-   "x": 10.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "stairs",
    "type": "server_room"
   },
   {
    "id": "storage_room",
    "name": "Storage Room",
    "floor": "1",
-   "x": 27.0,
-   "y": 12.0,
+   "area": "east",
+   "landmark": "elevator",
    "type": "storage"
   },
   {
    "id": "mail_room",
    "name": "Mail Room",
    "floor": "1",
-   "x": 11.0,
-   "y": 2.0,
+   "area": "south",
+   "landmark": "reception",
    "type": "mail_room"
   },
   {
    "id": "first_aid_room",
    "name": "First Aid Room",
    "floor": "1",
-   "x": 3.0,
-   "y": 1.5,
+   "area": "west",
+   "landmark": "entrance",
    "type": "first_aid"
   },
   {
    "id": "it_helpdesk",
    "name": "IT Helpdesk",
    "floor": "1",
-   "x": 20.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "elevator",
    "type": "helpdesk"
   },
   {
    "id": "meeting_room_c",
    "name": "Meeting Room C",
    "floor": "2",
-   "x": 24.0,
-   "y": 10.0,
+   "area": "east",
+   "landmark": "elevator",
    "type": "meeting_room"
   },
   {
    "id": "printer_room_2",
    "name": "Printer Room 2F",
    "floor": "2",
-   "x": 4.0,
-   "y": 8.0,
+   "area": "west",
+   "landmark": "kitchen",
    "type": "printer_room"
   },
   {
    "id": "restroom_2",
    "name": "Restroom 2F",
    "floor": "2",
-   "x": 22.0,
-   "y": 3.0,
+   "area": "east",
+   "landmark": "stairs",
    "type": "restroom"
   },
   {
    "id": "vision_lab",
    "name": "Vision Lab",
    "floor": "2",
-   "x": 12.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "stairs",
    "type": "lab"
   },
   {
    "id": "robotics_lab",
    "name": "Robotics Lab",
    "floor": "2",
-   "x": 26.0,
-   "y": 13.0,
+   "area": "east",
+   "landmark": "elevator",
    "type": "lab"
   },
   {
    "id": "library",
    "name": "Library",
    "floor": "2",
-   "x": 14.0,
-   "y": 2.0,
+   "area": "south",
+   "landmark": "window",
    "type": "library"
   },
   {
    "id": "director_office",
    "name": "Director's Office",
    "floor": "2",
-   "x": 18.0,
-   "y": 2.0,
+   "area": "south",
+   "landmark": "window",
    "type": "office"
   },
   {
    "id": "staff_lounge",
    "name": "Staff Lounge",
    "floor": "2",
-   "x": 2.0,
-   "y": 4.0,
+   "area": "west",
+   "landmark": "kitchen",
    "type": "lounge"
   },
   {
    "id": "hr_office",
    "name": "HR Office",
    "floor": "2",
-   "x": 20.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "elevator",
    "type": "hr_office"
   },
   {
    "id": "finance_office",
    "name": "Finance Office",
    "floor": "2",
-   "x": 22.0,
-   "y": 1.5,
+   "area": "south",
+   "landmark": "stairs",
    "type": "finance_office"
   },
   {
    "id": "quiet_room",
    "name": "Quiet Room",
    "floor": "2",
-   "x": 6.0,
-   "y": 14.0,
+   "area": "north",
+   "landmark": "window",
    "type": "quiet_room"
   },
   {
    "id": "phone_booth",
    "name": "Phone Booth",
    "floor": "2",
-   "x": 6.0,
-   "y": 10.0,
+   "area": "west",
+   "landmark": "kitchen",
    "type": "phone_booth"
   }
  ],

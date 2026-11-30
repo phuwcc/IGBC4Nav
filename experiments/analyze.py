@@ -411,7 +411,7 @@ def plot_sweep(cur: pd.DataFrame, out: Path) -> None:
     ax.text(
         0.01,
         0.01,
-        "thin lines: each of the 24 fixed orders",
+        "thin lines: each of the 24 fixed orders; B-dev (squares) overlaps C",
         transform=ax.transAxes,
         fontsize=6,
         color=plotstyle.TEXT2,

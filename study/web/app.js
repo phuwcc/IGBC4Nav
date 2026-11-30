@@ -147,19 +147,38 @@
       svg.setAttribute("aria-label", t("floor") + " " + f);
       var lbl = document.createElementNS(ns, "text");
       lbl.setAttribute("x", "0"); lbl.setAttribute("y", "-0.4"); lbl.setAttribute("class", "floorlabel");
+      lbl.setAttribute("font-size", "0.9");
       lbl.textContent = t("floor") + " " + f;
       svg.appendChild(lbl);
-      S.places.filter(function (p) { return p.floor === f; }).forEach(function (p) {
-        var x = p.x - 1.7, y = 15 - p.y - 0.8;
+      // Schematic layout by wing (area): north row on top, south row at the bottom, west and
+      // east columns at the sides; the same wings the robot asks about.
+      var onFloor = S.places.filter(function (p) { return p.floor === f; });
+      var byArea = {};
+      onFloor.forEach(function (p) { (byArea[p.area] = byArea[p.area] || []).push(p); });
+      var W = 4.6, H = 1.6;
+      onFloor.forEach(function (p) {
+        var grp = byArea[p.area], k = grp.indexOf(p), n = grp.length, x, y;
+        if (p.area === "north") { x = 5.5 + k * (19 / n); y = 0.5; }
+        else if (p.area === "south") { x = 5.5 + k * (19 / n); y = 13.5; }
+        else if (p.area === "west") { x = 0; y = 3.5 + k * (8.5 / n); }
+        else { x = 29 - W; y = 3.5 + k * (8.5 / n); }
         var r = document.createElementNS(ns, "rect");
-        r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 3.4);
-        r.setAttribute("height", 1.6); r.setAttribute("rx", 0.2);
+        r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", W);
+        r.setAttribute("height", H); r.setAttribute("rx", 0.2);
         r.setAttribute("class", "room" + (p.id === targetId ? " target" : ""));
         svg.appendChild(r);
         var tx = document.createElementNS(ns, "text");
-        tx.setAttribute("x", x + 0.15); tx.setAttribute("y", y + 0.95);
-        tx.textContent = p.name.length > 15 ? p.name.slice(0, 14) + "…" : p.name;
+        tx.setAttribute("x", x + 0.2); tx.setAttribute("y", y + 1.0);
+        tx.setAttribute("font-size", "0.52");
+        tx.textContent = p.name.length > 17 ? p.name.slice(0, 16) + "…" : p.name;
         svg.appendChild(tx);
+      });
+      [["N", 14.5, 3.0], ["S", 14.5, 12.8], ["W", 6.0, 8.2], ["E", 22.5, 8.2]].forEach(function (c) {
+        var ct = document.createElementNS(ns, "text");
+        ct.setAttribute("x", c[1]); ct.setAttribute("y", c[2]); ct.setAttribute("font-size", "0.9");
+        ct.setAttribute("class", "floorlabel");
+        ct.textContent = c[0];
+        svg.appendChild(ct);
       });
       wrap.appendChild(svg);
     });

@@ -34,7 +34,7 @@ input[type=text] { font: inherit; padding: 8px 10px; border-radius: 8px; border:
 @media (max-width: 640px) { .map { grid-template-columns: 1fr; } }
 .map svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); }
-.map .room { fill: var(--surface); stroke: var(--line); }
+.map .room { fill: var(--surface); stroke: var(--text2); stroke-width: 0.06; }
 .map .room.target { fill: var(--target); stroke: var(--target); }
 .map text { font-size: 0.62px; fill: var(--text); }
 .map .floorlabel { font-size: 0.9px; font-weight: 600; fill: var(--text2); }

@@ -118,7 +118,14 @@ def main() -> None:
             }
         )
     places = [
-        {"id": p.id, "name": p.name, "floor": p.floor, "x": p.pose.x, "y": p.pose.y, "type": p.type}
+        {
+            "id": p.id,
+            "name": p.name,
+            "floor": p.floor,
+            "area": p.area,
+            "landmark": p.landmark,
+            "type": p.type,
+        }
         for p in smap.places
     ]
     data = {
