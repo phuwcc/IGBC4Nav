@@ -4,7 +4,7 @@ executor:
   namespace: ""
   use_sim_time: true
   map_frame: map
-  map_file: /opt/ros/humble/share/turtlebot4_navigation/maps/warehouse.yaml
+  map_file: /opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml
   action_name: navigate_to_pose
   server_wait_s: 30.0
   timeout_s: 180.0

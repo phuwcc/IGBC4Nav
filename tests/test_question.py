@@ -96,3 +96,21 @@ def test_splits_and_question_text(smap):
     q = make_question("landmark", ("elevator", "stairs"), smap)
     assert q.text == "What is it near: the elevator or the stairs?"
     assert "hay" in make_question("floor", ("1", "2"), smap, "vi").text
+
+
+def test_parse_answer(smap):
+    from clarify_nav.question import INVALID, parse_answer
+
+    q = make_question("landmark", ("elevator", "reception"), smap)
+    assert parse_answer("the lift", q, smap) == "elevator"
+    assert parse_answer("near the reception I think", q, smap) == "reception"
+    assert parse_answer("I don't know", q, smap) is None
+    assert parse_answer("Tôi không biết", q, smap) is None
+    assert parse_answer("thang máy", q, smap) == "elevator"
+    assert parse_answer("banana", q, smap) == INVALID
+    assert parse_answer("elevator or reception", q, smap) == INVALID
+    qf = make_question("floor", ("1", "2"), smap)
+    assert parse_answer("upstairs", qf, smap) == "2"
+    assert parse_answer("2", qf, smap) == "2"
+    qt = make_question("type", ("lab", "meeting_room"), smap)
+    assert parse_answer("a conference room", qt, smap) == "meeting_room"

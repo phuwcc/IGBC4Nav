@@ -1,0 +1,100 @@
+source: auto-sampled PLACEHOLDER from /opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml
+  (clearance 0.6 m, radius 6.0 m)
+frame_id: map
+poses:
+  meeting_room_a:
+    x: -5.9
+    y: -1.09
+    yaw: 0.183
+  meeting_room_b:
+    x: 5.29
+    y: -2.83
+    yaw: 2.65
+  printer_room_1:
+    x: -1.64
+    y: -5.77
+    yaw: 1.294
+  restroom_1:
+    x: 3.61
+    y: 4.79
+    yaw: -2.217
+  reception_desk:
+    x: -3.8
+    y: 4.64
+    yaw: -0.885
+  main_entrance:
+    x: 1.6
+    y: -3.37
+    yaw: 2.014
+  cafeteria:
+    x: -2.63
+    y: -2.38
+    yaw: 0.736
+  server_room:
+    x: -3.29
+    y: 1.19
+    yaw: -0.347
+  storage_room:
+    x: 2.86
+    y: 1.61
+    yaw: -2.629
+  mail_room:
+    x: -1.64
+    y: 3.17
+    yaw: -1.093
+  first_aid_room:
+    x: -5.36
+    y: 2.63
+    yaw: -0.456
+  it_helpdesk:
+    x: 2.35
+    y: -0.91
+    yaw: 2.772
+  meeting_room_c:
+    x: -4.91
+    y: -3.43
+    yaw: 0.61
+  printer_room_2:
+    x: -1.64
+    y: 5.75
+    yaw: -1.293
+  restroom_2:
+    x: 1.57
+    y: 3.62
+    yaw: -1.98
+  vision_lab:
+    x: 5.95
+    y: -0.58
+    yaw: 3.044
+  robotics_lab:
+    x: -2.03
+    y: -0.43
+    yaw: 0.209
+  library:
+    x: 3.37
+    y: -2.59
+    yaw: 2.486
+  director_office:
+    x: -1.67
+    y: -3.94
+    yaw: 1.17
+  staff_lounge:
+    x: -4.19
+    y: -0.37
+    yaw: 0.088
+  hr_office:
+    x: -3.44
+    y: 2.93
+    yaw: -0.706
+  finance_office:
+    x: -1.64
+    y: 1.46
+    yaw: -0.727
+  quiet_room:
+    x: 1.57
+    y: 0.56
+    yaw: -2.799
+  phone_booth:
+    x: 3.34
+    y: 3.17
+    yaw: -2.382

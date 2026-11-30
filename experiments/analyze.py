@@ -391,7 +391,17 @@ def plot_sweep(cur: pd.DataFrame, out: Path) -> None:
     ):
         c = cur[cur.condition == lab].sort_values("tau")
         ax.fill_between(c.turns, c.acc_lo, c.acc_hi, color=col, alpha=0.15, lw=0)
-        ax.plot(c.turns, c.acc, color=col, ls=ls, marker="o", ms=3, label=lab)
+        mk, ms = ("s", 6) if lab == "B-dev" else ("o", 3)
+        ax.plot(
+            c.turns,
+            c.acc,
+            color=col,
+            ls=ls,
+            marker=mk,
+            ms=ms,
+            mfc="none" if lab == "B-dev" else col,
+            label=lab,
+        )
     ax.set_xlabel("mean clarification turns per command")
     ax.set_ylabel("goal accuracy (cases with a target)")
     ax.set_title(

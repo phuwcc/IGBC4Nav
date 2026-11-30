@@ -84,3 +84,47 @@ def make_question(
     joiner = " hay " if lang == "vi" else " or "
     opts = ", ".join(labels[:-1]) + joiner + labels[-1] if len(labels) > 1 else labels[0]
     return Question(attr, tuple(options), TEMPLATES[lang][attr].format(opts=opts))
+
+
+UNKNOWN_PHRASES: tuple[str, ...] = (
+    "i dont know",
+    "dont know",
+    "i do not know",
+    "not sure",
+    "no idea",
+    "unknown",
+    "idk",
+    "?",
+    "toi khong biet",
+    "khong biet",
+    "khong ro",
+)
+INVALID = "__invalid__"
+
+
+def parse_answer(text: str, q: Question, smap: SemanticMap) -> str | None:
+    """Map a free-text answer to an option value, ``None`` ("I don't know") or ``INVALID``.
+
+    Accepts the value itself, its English/Vietnamese label, or any attribute/type alias.
+    Ambiguous answers (matching several options) are ``INVALID``.
+    """
+    from .grounding import contains_phrase, normalize  # local: avoid import cycle
+
+    t = normalize(text)
+    if not t or t in UNKNOWN_PHRASES or any(contains_phrase(t, u) for u in UNKNOWN_PHRASES[:6]):
+        return None
+    hits = []
+    for opt in q.options:
+        phrases = {normalize(opt)}
+        for lang in ("en", "vi"):
+            lab = normalize(smap.label(q.attr, opt, lang))
+            phrases.add(lab)
+            words = lab.split()
+            if words and words[0] in ("a", "an", "the"):
+                phrases.add(" ".join(words[1:]))
+        phrases.update(normalize(a) for a in smap.attribute_aliases.get(q.attr, {}).get(opt, ()))
+        if q.attr == "type":
+            phrases.update(normalize(a) for a in smap.type_aliases.get(opt, ()))
+        if any(contains_phrase(t, p) for p in phrases if p):
+            hits.append(opt)
+    return hits[0] if len(hits) == 1 else INVALID

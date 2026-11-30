@@ -1,0 +1,184 @@
+"""Run a fixed subset of TEST cases through condition C and send each resolved goal to Nav2 in the
+TurtleBot 4 SIMULATOR. Every row is labelled "simulation" (never a real-robot result).
+
+Prerequisite (separate terminal):  scripts/sim_up.sh false     # simulator + Nav2 + AMCL
+Then:  source /opt/ros/humble/setup.bash && python -m experiments.run_sim
+Dry run without ROS (fake executor):  python -m experiments.run_sim --dry-run
+
+Output: results/sim/runs_sim.csv (same trace columns as runs.csv + nav columns) and manifest.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+from dataclasses import replace
+
+import numpy as np
+import pandas as pd
+
+from clarify_nav.cases import load_cases
+from clarify_nav.config import load_config, resolve
+from clarify_nav.grounding import Grounder
+from clarify_nav.metrics import outcome
+from clarify_nav.nav_client import FakeExecutor, make_executor, yaw_to_quaternion
+from clarify_nav.policy import COND_C, run_dialogue
+from clarify_nav.runner import case_rng
+from clarify_nav.semantic_map import load_map, load_pose_overlay
+from clarify_nav.user_sim import SimulatedUser
+from experiments.run_grid import git_commit, verify_frozen
+
+SUBSET = ("t01", "t04", "t08", "t13", "t17", "t20", "t31", "t33", "t36", "t41")
+
+
+def prepare_sim(initial: tuple[float, float, float], undock_timeout: float = 60.0) -> list[str]:
+    """Publish the AMCL initial pose and undock the robot (simulation setup only)."""
+    import rclpy
+    from geometry_msgs.msg import PoseWithCovarianceStamped
+    from rclpy.action import ActionClient
+
+    notes = []
+    if not rclpy.ok():
+        rclpy.init()
+    node = rclpy.create_node("run_sim_setup")
+    try:
+        from irobot_create_msgs.action import Undock
+
+        cli = ActionClient(node, Undock, "undock")
+        if cli.wait_for_server(timeout_sec=10.0):
+            f = cli.send_goal_async(Undock.Goal())
+            rclpy.spin_until_future_complete(node, f, timeout_sec=10.0)
+            if f.result() is not None and f.result().accepted:
+                r = f.result().get_result_async()
+                rclpy.spin_until_future_complete(node, r, timeout_sec=undock_timeout)
+                notes.append("undock: done")
+        else:
+            notes.append("undock: server not available")
+    except ImportError:
+        notes.append("undock: irobot_create_msgs not available")
+    pub = node.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
+    msg = PoseWithCovarianceStamped()
+    msg.header.frame_id = "map"
+    msg.pose.pose.position.x, msg.pose.pose.position.y = initial[0], initial[1]
+    _, _, z, w = yaw_to_quaternion(initial[2])
+    msg.pose.pose.orientation.z, msg.pose.pose.orientation.w = z, w
+    msg.pose.covariance[0] = msg.pose.covariance[7] = 0.25
+    msg.pose.covariance[35] = 0.07
+    for _ in range(5):
+        msg.header.stamp = node.get_clock().now().to_msg()
+        pub.publish(msg)
+        rclpy.spin_once(node, timeout_sec=0.5)
+    notes.append(f"initial pose published at {initial}")
+    time.sleep(3.0)
+    node.destroy_node()
+    return notes
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--cases", nargs="*", default=list(SUBSET))
+    ap.add_argument("--eps-true", type=float, default=0.0)
+    ap.add_argument("--p-unknown", type=float, default=0.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--executor", default="config/executor_sim.yaml")
+    ap.add_argument("--poses", default="data/sim_poses.yaml")
+    ap.add_argument("--initial", type=float, nargs=3, default=(0.0, 0.0, 0.0))
+    ap.add_argument("--out", default="results/sim")
+    ap.add_argument("--dry-run", action="store_true", help="fake executor, no ROS")
+    args = ap.parse_args()
+
+    fz = verify_frozen(resolve("data/frozen_params.yaml"), "test")
+    cfg = load_config(frozen=True, executor_path=args.executor)
+    smap = load_map(cfg.map_path).with_poses(load_pose_overlay(args.poses))
+    grounder = Grounder(smap, cfg.grounding)
+    by_id = {c.id: c for c in load_cases("data/test.json")}
+    cases = [by_id[i] for i in args.cases]
+    notes: list[str] = []
+    if args.dry_run:
+        executor = FakeExecutor(replace(cfg.executor, kind="fake"))
+        label = "simulation-dryrun(fake executor)"
+    else:
+        notes += prepare_sim(tuple(args.initial))
+        executor = make_executor(cfg.executor)
+        label = "simulation"
+    rows = []
+    for k, case in enumerate(cases):
+        target = smap.get(case.target) if case.target else None
+        user = SimulatedUser(
+            target, args.eps_true, args.p_unknown, case_rng(args.seed, (0,), k), case.unknown_attrs
+        )
+        t0 = time.perf_counter()
+        res = run_dialogue(
+            grounder.ground(case.command), COND_C, cfg.policy, smap, user, cfg.attributes
+        )
+        dt = (time.perf_counter() - t0) * 1e3
+        row = {
+            "label": label,
+            "condition": "C",
+            "eps_true": args.eps_true,
+            "p_unknown": args.p_unknown,
+            "seed": args.seed,
+            **outcome(case, res),
+            "policy_ms": round(dt, 3),
+        }
+        if res.status == "goal":
+            pose = smap.get(res.goal_id).pose
+            nav = executor.execute(res.goal_id, pose)
+            row.update(
+                goal_x=pose.x,
+                goal_y=pose.y,
+                nav_status=nav.status,
+                nav_success=int(nav.success),
+                nav_duration_s=round(nav.duration_s, 2),
+                nav_error=nav.error,
+            )
+        else:
+            row.update(
+                goal_x=math.nan,
+                goal_y=math.nan,
+                nav_status="not_sent",
+                nav_success=0,
+                nav_duration_s=0.0,
+                nav_error="",
+            )
+        print(
+            f"[{label}] {case.id} '{case.command}' -> {res.status} {res.goal_id} "
+            f"turns={res.turns} nav={row['nav_status']} {row['nav_duration_s']}s",
+            flush=True,
+        )
+        rows.append(row)
+    executor.close()
+    out = resolve(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = "runs_sim_dryrun" if args.dry_run else "runs_sim"
+    df = pd.DataFrame(rows)
+    df.to_csv(out / f"{stem}.csv", index=False)
+    sent = df[df.nav_status != "not_sent"]
+    summary = {
+        "label": label,
+        "n_cases": len(df),
+        "goal_accuracy_target_cases": float(df[df.case_type != "no_match"].correct.mean()),
+        "n_goals_sent": len(sent),
+        "nav_success_rate": float(sent.nav_success.mean()) if len(sent) else math.nan,
+        "nav_duration_s_mean": float(sent.nav_duration_s.mean()) if len(sent) else math.nan,
+        "nav_duration_s_median": float(np.median(sent.nav_duration_s)) if len(sent) else math.nan,
+    }
+    manifest = {
+        "label": label,
+        "cases": args.cases,
+        "executor": cfg.executor.__dict__,
+        "poses": args.poses,
+        "frozen_policy": fz["policy"],
+        "notes": notes,
+        "git_commit": git_commit(),
+        "summary": summary,
+        "disclaimer": "Simulator results only. No real-robot run was performed.",
+    }
+    (out / f"manifest_{stem}.json").write_text(json.dumps(manifest, indent=1, default=str) + "\n")
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()
