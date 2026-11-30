@@ -1,18 +1,21 @@
-"""TurtleBot 4 Ignition simulator + AMCL on a known map + Nav2 + (optional) clarify_nav node.
+"""TurtleBot 4 Ignition simulator + AMCL on a known map + Nav2 (use via scripts/sim_up.sh).
 
-    source /opt/ros/humble/setup.bash
     ros2 launch clarify_nav/ros/launch/sim.launch.py [world:=maze] [map:=/path/map.yaml]
-        [gui:=false] [rviz:=false] [nav2_delay:=45.0] [start_clarify:=false]
+        [gui:=true] [rviz:=false] [nav2_delay:=45.0] [render_engine:=ogre2]
+        [headless_rendering:=false]
 
-Differences from the stock turtlebot4_ignition.launch.py (both found necessary on this machine):
-* gui:=false (default) runs the Gazebo SERVER only with --headless-rendering; with the GUI the
-  server stalled after "libEGL warning: egl: failed to create dri2 screen" (no /clock, no /scan).
-* Nav2 starts `nav2_delay` seconds after the simulator; launching it together with Ignition made
-  the Nav2 lifecycle manager time out while configuring controller_server.
+Differences from the stock turtlebot4_ignition.launch.py, all needed on this machine
+(see BLOCKERS.md B1):
+* The Gazebo SERVER runs as its own process (`ign gazebo -s`); the GUI (gui:=true, default) is a
+  separate client window (`ign gazebo -g`). With the stock combined server+GUI the server stalled
+  after "libEGL warning: egl: failed to create dri2 screen"; a separate GUI cannot stall it.
+* Sensors render through GLX on $DISPLAY (headless_rendering:=false); headless EGL gave a constant
+  0.164 m lidar (Mesa) or a segfault (NVIDIA). scripts/sim_up.sh sets the NVIDIA variables.
+* Nav2 starts `nav2_delay` seconds after the simulator; launched together, its lifecycle
+  manager timed out.
 """
 
 import os
-import sys
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
@@ -26,29 +29,29 @@ from launch.actions import (
 )
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-
-REPO = Path(__file__).resolve().parents[3]
 
 
 def generate_launch_description() -> LaunchDescription:
     tb4 = get_package_share_directory("turtlebot4_ignition_bringup")
+    tb4_gui_plugins = get_package_share_directory("turtlebot4_ignition_gui_plugins")
     nav = get_package_share_directory("turtlebot4_navigation")
     create_bringup = get_package_share_directory("irobot_create_ignition_bringup")
+    create_plugins = get_package_share_directory("irobot_create_ignition_plugins")
     tb4_desc = get_package_share_directory("turtlebot4_description")
     create_desc = get_package_share_directory("irobot_create_description")
     world = LaunchConfiguration("world")
+    engine = LaunchConfiguration("render_engine")
+
     args = [
         DeclareLaunchArgument("world", default_value="maze"),
         DeclareLaunchArgument("map", default_value=os.path.join(nav, "maps", "maze.yaml")),
-        DeclareLaunchArgument("gui", default_value="false"),
-        DeclareLaunchArgument("headless_rendering", default_value="false"),
-        DeclareLaunchArgument("render_engine", default_value="ogre2"),
+        DeclareLaunchArgument("gui", default_value="true", description="open the Gazebo window"),
         DeclareLaunchArgument("rviz", default_value="false"),
-        DeclareLaunchArgument("start_clarify", default_value="false"),
-        DeclareLaunchArgument("poses", default_value=str(REPO / "data" / "sim_poses.yaml")),
         DeclareLaunchArgument("nav2_delay", default_value="45.0"),
+        DeclareLaunchArgument("render_engine", default_value="ogre2"),
+        DeclareLaunchArgument("headless_rendering", default_value="false"),
     ]
     env = [
         # as in ros_gz_sim/gz_sim.launch.py: lets the server find libign_ros2_control-system.so
@@ -65,7 +68,7 @@ def generate_launch_description() -> LaunchDescription:
         ),
         SetEnvironmentVariable(
             "IGN_GAZEBO_RESOURCE_PATH",
-            ":".join(
+            os.pathsep.join(
                 [
                     os.path.join(tb4, "worlds"),
                     os.path.join(create_bringup, "worlds"),
@@ -74,9 +77,30 @@ def generate_launch_description() -> LaunchDescription:
                 ]
             ),
         ),
+        # as in turtlebot4_ignition_bringup/ignition.launch.py: TurtleBot 4 GUI panels
+        SetEnvironmentVariable(
+            "IGN_GUI_PLUGIN_PATH",
+            os.pathsep.join(
+                [os.path.join(tb4_gui_plugins, "lib"), os.path.join(create_plugins, "lib")]
+            ),
+        ),
     ]
-    gui, headless = LaunchConfiguration("gui"), LaunchConfiguration("headless_rendering")
-    server_egl = ExecuteProcess(  # server only, sensors rendered off-screen through EGL
+    server = ExecuteProcess(
+        cmd=[
+            "ign",
+            "gazebo",
+            [world, ".sdf"],
+            "-r",
+            "-s",
+            "-v",
+            "2",
+            "--render-engine-server",
+            engine,
+        ],
+        output="screen",
+        condition=UnlessCondition(LaunchConfiguration("headless_rendering")),
+    )
+    server_egl = ExecuteProcess(  # off-screen EGL rendering (broken on this laptop, kept as option)
         cmd=[
             "ign",
             "gazebo",
@@ -87,33 +111,22 @@ def generate_launch_description() -> LaunchDescription:
             "-v",
             "2",
             "--render-engine-server",
-            LaunchConfiguration("render_engine"),
+            engine,
         ],
         output="screen",
-        condition=IfCondition(
-            PythonExpression(["'", gui, "' != 'true' and '", headless, "' == 'true'"])
-        ),
+        condition=IfCondition(LaunchConfiguration("headless_rendering")),
     )
-    headless_server = ExecuteProcess(  # server only, sensors rendered through GLX on $DISPLAY
+    gui_client = ExecuteProcess(
         cmd=[
             "ign",
             "gazebo",
-            [world, ".sdf"],
-            "-r",
-            "-s",
+            "-g",
             "-v",
             "2",
-            "--render-engine-server",
-            LaunchConfiguration("render_engine"),
+            "--gui-config",
+            os.path.join(tb4, "gui", "standard", "gui.config"),
         ],
         output="screen",
-        condition=IfCondition(
-            PythonExpression(["'", gui, "' != 'true' and '", headless, "' != 'true'"])
-        ),
-    )
-    stock_with_gui = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(tb4, "launch", "ignition.launch.py")),
-        launch_arguments={"world": world}.items(),
         condition=IfCondition(LaunchConfiguration("gui")),
     )
     clock_bridge = Node(
@@ -122,7 +135,6 @@ def generate_launch_description() -> LaunchDescription:
         name="clock_bridge",
         arguments=["/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock"],
         output="screen",
-        condition=UnlessCondition(LaunchConfiguration("gui")),
     )
     spawn = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(tb4, "launch", "turtlebot4_spawn.launch.py")),
@@ -143,23 +155,6 @@ def generate_launch_description() -> LaunchDescription:
             )
         ],
     )
-    node = ExecuteProcess(
-        cmd=[
-            sys.executable,
-            "-m",
-            "clarify_nav.ros.clarify_node",
-            "--ros-args",
-            "-p",
-            "use_sim_time:=true",
-            "-p",
-            f"executor_config:={REPO / 'config' / 'executor_sim.yaml'}",
-            "-p",
-            ["poses:=", LaunchConfiguration("poses")],
-        ],
-        cwd=str(REPO),
-        output="screen",
-        condition=IfCondition(LaunchConfiguration("start_clarify")),
-    )
     return LaunchDescription(
-        [*args, *env, server_egl, headless_server, stock_with_gui, clock_bridge, spawn, nav2, node]
+        [*args, *env, server, server_egl, gui_client, clock_bridge, spawn, nav2]
     )
