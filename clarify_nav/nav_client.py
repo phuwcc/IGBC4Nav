@@ -1,0 +1,150 @@
+"""Goal executors: ``fake`` (tests/experiments) and Nav2 (``sim`` and ``real`` share one class).
+
+``Nav2Executor`` imports rclpy lazily so the package works without ROS 2. The ``real`` profile is
+configuration only and has NOT been tested on a robot.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass
+from typing import Protocol
+
+from .config import ExecutorParams
+from .semantic_map import Pose2D
+
+
+@dataclass(frozen=True)
+class NavResult:
+    """Result of one navigation goal."""
+
+    status: str  # succeeded | aborted | canceled | timeout | rejected | unavailable | error
+    duration_s: float
+    error: str = ""
+
+    @property
+    def success(self) -> bool:
+        """True if Nav2 reported success."""
+        return self.status == "succeeded"
+
+
+class GoalExecutor(Protocol):
+    """Anything that can drive the robot to a pose."""
+
+    def execute(self, place_id: str, pose: Pose2D) -> NavResult:
+        """Send a goal and block until it finishes (or times out)."""
+        ...
+
+    def close(self) -> None:
+        """Release resources."""
+        ...
+
+
+class FakeExecutor:
+    """Deterministic executor: always succeeds instantly and records the goals."""
+
+    def __init__(self, params: ExecutorParams | None = None) -> None:
+        self.params = params or ExecutorParams()
+        self.sent: list[tuple[str, Pose2D]] = []
+
+    def execute(self, place_id: str, pose: Pose2D) -> NavResult:
+        """Record the goal and report success."""
+        self.sent.append((place_id, pose))
+        return NavResult("succeeded", 0.0)
+
+    def close(self) -> None:
+        """Nothing to release."""
+
+
+def yaw_to_quaternion(yaw: float) -> tuple[float, float, float, float]:
+    """(x, y, z, w) quaternion for a rotation about z."""
+    return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+
+
+#: action_msgs/GoalStatus codes -> our status strings
+_STATUS = {4: "succeeded", 5: "canceled", 6: "aborted"}
+
+
+class Nav2Executor:
+    """rclpy action client for ``nav2_msgs/action/NavigateToPose`` (lazy import).
+
+    Used for both ``sim`` and ``real``; they differ only in :class:`ExecutorParams`.
+    """
+
+    def __init__(self, params: ExecutorParams, node: object | None = None) -> None:
+        import rclpy  # noqa: PLC0415  (lazy: ROS 2 optional)
+        from nav2_msgs.action import NavigateToPose  # noqa: PLC0415
+        from rclpy.action import ActionClient  # noqa: PLC0415
+        from rclpy.parameter import Parameter  # noqa: PLC0415
+
+        self.params = params
+        self._rclpy = rclpy
+        self._msg = NavigateToPose
+        self._own_node = node is None
+        if self._own_node:
+            if not rclpy.ok():
+                rclpy.init()
+            node = rclpy.create_node(
+                "clarify_nav_executor",
+                namespace=params.namespace or "",
+                parameter_overrides=[Parameter("use_sim_time", value=params.use_sim_time)],
+            )
+        self.node = node
+        self._client = ActionClient(node, NavigateToPose, params.action_name)
+
+    def _spin_until(self, future: object, timeout: float) -> bool:
+        end = time.monotonic() + timeout
+        while not future.done():  # type: ignore[attr-defined]
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                return False
+            if self._own_node:
+                self._rclpy.spin_once(self.node, timeout_sec=min(0.1, remaining))
+            else:
+                time.sleep(0.05)
+        return True
+
+    def execute(self, place_id: str, pose: Pose2D) -> NavResult:
+        """Send a NavigateToPose goal; cancel it on timeout."""
+        t0 = time.monotonic()
+        if not self._client.wait_for_server(timeout_sec=self.params.server_wait_s):
+            return NavResult("unavailable", 0.0, "NavigateToPose server not available")
+        goal = self._msg.Goal()
+        goal.pose.header.frame_id = self.params.map_frame
+        goal.pose.header.stamp = self.node.get_clock().now().to_msg()
+        goal.pose.pose.position.x = float(pose.x)
+        goal.pose.pose.position.y = float(pose.y)
+        qx, qy, qz, qw = yaw_to_quaternion(pose.yaw)
+        o = goal.pose.pose.orientation
+        o.x, o.y, o.z, o.w = qx, qy, qz, qw
+        send = self._client.send_goal_async(goal)
+        if not self._spin_until(send, self.params.server_wait_s):
+            return NavResult("error", time.monotonic() - t0, "send_goal timed out")
+        handle = send.result()
+        if handle is None or not handle.accepted:
+            return NavResult("rejected", time.monotonic() - t0, "goal rejected")
+        res_f = handle.get_result_async()
+        if not self._spin_until(res_f, self.params.timeout_s):
+            cancel = handle.cancel_goal_async()
+            self._spin_until(cancel, 5.0)
+            return NavResult("timeout", time.monotonic() - t0, f"timeout {self.params.timeout_s}s")
+        res = res_f.result()
+        status = _STATUS.get(int(res.status), f"status_{int(res.status)}")
+        err = "" if status == "succeeded" else f"nav2 status {int(res.status)}"
+        return NavResult(status, time.monotonic() - t0, err)
+
+    def close(self) -> None:
+        """Destroy the client (and the node if we own it)."""
+        self._client.destroy()
+        if self._own_node:
+            self.node.destroy_node()
+
+
+def make_executor(params: ExecutorParams, node: object | None = None) -> GoalExecutor:
+    """Factory for the ``executor: fake | sim | real`` config switch."""
+    if params.kind == "fake":
+        return FakeExecutor(params)
+    if params.kind in ("sim", "real"):
+        return Nav2Executor(params, node=node)
+    raise ValueError(f"unknown executor kind {params.kind!r}")
