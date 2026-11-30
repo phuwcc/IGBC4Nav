@@ -35,19 +35,20 @@
   "delta": 0.01
  },
  "notes": [
-  "initial pose from Gazebo ground truth: (0.192, 0.815, 1.633)",
-  "initial pose published at (0.192, 0.815, 1.633)",
+  "undock: done",
+  "initial pose from Gazebo ground truth: (-0.353, -0.0, 3.135)",
+  "initial pose published at (-0.353, -0.0, 3.135)",
   "amcl: 15 no-motion updates requested"
  ],
- "git_commit": "e97184537c4fff7febb48d48ff0fd1e466b00b2c",
+ "git_commit": "8730b2d796ff00cb75d9716f674575af29649ceb-dirty",
  "summary": {
   "label": "simulation",
   "n_cases": 10,
   "goal_accuracy_target_cases": 1.0,
   "n_goals_sent": 9,
-  "nav_success_rate": 0.0,
-  "nav_duration_s_mean": 71.34,
-  "nav_duration_s_median": 42.99
+  "nav_success_rate": 1.0,
+  "nav_duration_s_mean": 50.348888888888894,
+  "nav_duration_s_median": 48.31
  },
  "disclaimer": "Simulator results only. No real-robot run was performed."
 }

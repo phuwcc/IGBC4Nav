@@ -6,9 +6,9 @@ clarifying question, **what** to ask (Expected Information Gain over a Bayesian 
 to stop and send a goal to Nav2. No LLM and no external API: pure Python. ROS 2 code lives only in
 `clarify_nav/ros/`.
 
-**Status:** offline evaluation complete. Nav2 integration written; the simulator comes up and
-accepts goals, but **Nav2 reached 0/9 goals in simulation here** (AMCL divergence,
-`BLOCKERS.md` B1.4). **Nothing has been run on a real robot** (`REAL_ROBOT_TODO.md`). The study
+**Status:** offline evaluation complete. In the TurtleBot 4 **simulator**, 10 test cases ran
+through the dialogue and Nav2 reached **9/9** goals (mean 50 s; `results/sim/`).
+**Nothing has been run on a real robot** (`REAL_ROBOT_TODO.md`). The study
 analysis has only been run on **synthetic** codes.
 
 Every block below is self-contained: open a new terminal, paste the whole block, press Enter.
@@ -73,13 +73,26 @@ python -m experiments.report                                 # -> REPORT_DRAFT.m
 ---
 
 ## 6. TurtleBot 4 simulator + Nav2 (simulation only)
-**Terminal 1**: simulator (maze world, headless) + AMCL + Nav2 (Nav2 starts after 45 s). Leave it running.
+**Terminal 1**: simulator (maze world, server only) + AMCL + Nav2 (Nav2 starts after 45 s). Leave it running.
 ```bash
 cd ~/HRI
 scripts/sim_up.sh
 ```
-Wait until the terminal 1 log shows `Managed nodes are active` for the navigation lifecycle
-(~1 min). To see RViz, use `scripts/sim_up.sh true` instead.
+Wait about 1 minute, until terminal 1 prints `Activating controller_server`. Nav2 finishes
+activating once AMCL has an initial pose, which `run_sim` publishes. To see RViz, use
+`scripts/sim_up.sh true`.
+
+The script sets the GPU variables that make the simulated lidar work on this laptop (sensors
+rendered on the NVIDIA GPU, `__GL_THREADED_OPTIMIZATIONS=0`) and cleans stale Fast DDS
+shared memory first; see `BLOCKERS.md` B1. On a machine without an NVIDIA GPU, use
+`NVIDIA=0 scripts/sim_up.sh`.
+
+Quick check that the lidar is OK: the first ranges should be different values (about 1–12 m),
+not all `0.164`.
+```bash
+source /opt/ros/humble/setup.bash
+ros2 topic echo --once /scan | grep -A6 "^ranges:"
+```
 
 **Terminal 2**: run 10 fixed test cases through condition C and send the goals to Nav2.
 ```bash

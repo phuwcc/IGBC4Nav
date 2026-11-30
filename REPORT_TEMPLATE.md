@@ -136,13 +136,14 @@ TurtleBot 4 Ignition simulator (maze world, AMCL on the maze map). Goal poses ar
 **placeholders** in free space, so navigation success measures Nav2 execution, not semantic
 correctness. **No real-robot experiment was performed.**
 
-Result: the dialogue chose a goal for {{sim.n_goals_sent}} commands (all correct; the no-match
-command sent none), but Nav2 reached **none** of them (nav success rate
-{{sim.nav_success_rate:.2f}}). AMCL diverged from the simulator's ground truth by 1–3 m, so the
-robot appeared to be inside walls ("Trajectory Hits Obstacle"; see `BLOCKERS.md` B1.4 and
-`results/sim/nav2_warning_counts.txt`). The simulator path is therefore **integrated but not
-working in this environment**. These rows show that the ROS 2 / Nav2 plumbing runs end to end;
-they are not evidence about navigation performance.
+Result: the dialogue chose a goal for {{sim.n_goals_sent}} commands (goal accuracy
+{{sim.goal_accuracy_target_cases:.2f}} on the target cases; the no-match command sent none), and
+Nav2 reached them with success rate {{sim.nav_success_rate:.2f}} (mean
+{{sim.nav_duration_s_mean:.1f}} s, median {{sim.nav_duration_s_median:.1f}} s per goal). This is a
+single run of 10 cases without answer noise. It shows that the ROS 2 / Nav2 path works end to end
+in simulation, not how the method performs on a robot. Getting there required rendering the
+simulated lidar on the NVIDIA GPU: with the default Intel/Mesa rendering every lidar range was
+0.164 m and no goal was reached (`BLOCKERS.md` B1.4).
 
 {{table:sim}}
 

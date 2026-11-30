@@ -45,7 +45,7 @@ Re-read of the repository as a sceptical reviewer. **Fixed** = changed in the co
 | # | Claim risk | Status |
 |---|---|---|
 | U1 | Real-robot results | None exist. README, report and REAL_ROBOT_TODO state this; `executor_real.yaml` is config only. |
-| U2 | Simulator results | Rows are labelled "simulation"; 0/9 goals reached (AMCL divergence, BLOCKERS.md B1.4), reported as a failure, not as navigation evidence. Goal poses are auto-sampled placeholders on the maze map. |
+| U2 | Simulator results | Rows are labelled "simulation"; 9/9 goals reached in one noise-free run of 10 cases after the lidar rendering fix (BLOCKERS.md B1.4). Goal poses are auto-sampled placeholders on the maze map, so this shows the ROS 2 / Nav2 path works, not navigation performance of the method. |
 | U3 | H3 / user preference | No human data. `results/study/` is SYNTHETIC; every output of `analyze_study.py` is labelled SYNTHETIC when synthetic codes are present. |
 | U4 | Report numbers | Filled only from `results/` by `experiments/report.py`; unknown placeholders raise an error. |
 | U5 | "C beats B" | Not claimed: the report states that H1 and H2 are not supported. |

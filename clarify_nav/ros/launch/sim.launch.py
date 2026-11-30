@@ -26,7 +26,7 @@ from launch.actions import (
 )
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 REPO = Path(__file__).resolve().parents[3]
@@ -43,6 +43,8 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("world", default_value="maze"),
         DeclareLaunchArgument("map", default_value=os.path.join(nav, "maps", "maze.yaml")),
         DeclareLaunchArgument("gui", default_value="false"),
+        DeclareLaunchArgument("headless_rendering", default_value="false"),
+        DeclareLaunchArgument("render_engine", default_value="ogre2"),
         DeclareLaunchArgument("rviz", default_value="false"),
         DeclareLaunchArgument("start_clarify", default_value="false"),
         DeclareLaunchArgument("poses", default_value=str(REPO / "data" / "sim_poses.yaml")),
@@ -73,10 +75,41 @@ def generate_launch_description() -> LaunchDescription:
             ),
         ),
     ]
-    headless_server = ExecuteProcess(
-        cmd=["ign", "gazebo", [world, ".sdf"], "-r", "-s", "--headless-rendering", "-v", "2"],
+    gui, headless = LaunchConfiguration("gui"), LaunchConfiguration("headless_rendering")
+    server_egl = ExecuteProcess(  # server only, sensors rendered off-screen through EGL
+        cmd=[
+            "ign",
+            "gazebo",
+            [world, ".sdf"],
+            "-r",
+            "-s",
+            "--headless-rendering",
+            "-v",
+            "2",
+            "--render-engine-server",
+            LaunchConfiguration("render_engine"),
+        ],
         output="screen",
-        condition=UnlessCondition(LaunchConfiguration("gui")),
+        condition=IfCondition(
+            PythonExpression(["'", gui, "' != 'true' and '", headless, "' == 'true'"])
+        ),
+    )
+    headless_server = ExecuteProcess(  # server only, sensors rendered through GLX on $DISPLAY
+        cmd=[
+            "ign",
+            "gazebo",
+            [world, ".sdf"],
+            "-r",
+            "-s",
+            "-v",
+            "2",
+            "--render-engine-server",
+            LaunchConfiguration("render_engine"),
+        ],
+        output="screen",
+        condition=IfCondition(
+            PythonExpression(["'", gui, "' != 'true' and '", headless, "' != 'true'"])
+        ),
     )
     stock_with_gui = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(tb4, "launch", "ignition.launch.py")),
@@ -128,5 +161,5 @@ def generate_launch_description() -> LaunchDescription:
         condition=IfCondition(LaunchConfiguration("start_clarify")),
     )
     return LaunchDescription(
-        [*args, *env, headless_server, stock_with_gui, clock_bridge, spawn, nav2, node]
+        [*args, *env, server_egl, headless_server, stock_with_gui, clock_bridge, spawn, nav2, node]
     )

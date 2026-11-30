@@ -41,7 +41,7 @@ def main() -> None:
             ans = parse_answer(input("USER : "), q, smap)
             if ans != INVALID:
                 return ans
-            print("ROBOT: Sorry, please answer with one of the options (or \"I don't know\").")
+            print('ROBOT: Sorry, please answer with one of the options (or "I don\'t know").')
 
     res = run_dialogue(g, condition_by_name(args.condition), cfg.policy, smap, ask, cfg.attributes)
     if res.status == "goal":

@@ -6,6 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 set +u; source /opt/ros/humble/setup.bash; set -u
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+# Stale Fast DDS shared-memory files from killed runs made Nav2 lifecycle service calls hang.
+fastdds shm clean >/dev/null 2>&1 || true
+# On this hybrid Intel+NVIDIA laptop the GPU lidar returns a constant 0.164 m with Mesa (Intel)
+# rendering, so render the sensors on the NVIDIA GPU (PRIME offload). Threaded GL optimisations
+# off: with them the NVIDIA 580 driver segfaulted inside Gazebo after a few minutes.
+if [[ "${NVIDIA:-auto}" != 0 ]] && command -v nvidia-smi >/dev/null 2>&1; then
+  export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __GL_THREADED_OPTIMIZATIONS=0
+fi
 MAP="${MAP:-/opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml}"
 exec ros2 launch clarify_nav/ros/launch/sim.launch.py map:="$MAP" world:="${WORLD:-maze}" \
-  gui:="${GUI:-false}" rviz:="${1:-false}" start_clarify:="${2:-false}"
+  gui:="${GUI:-false}" rviz:="${1:-false}" start_clarify:="${2:-false}" \
+  render_engine:="${RENDER_ENGINE:-ogre2}" headless_rendering:="${HEADLESS_RENDERING:-false}"

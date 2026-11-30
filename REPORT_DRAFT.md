@@ -262,25 +262,26 @@ TurtleBot 4 Ignition simulator (maze world, AMCL on the maze map). Goal poses ar
 **placeholders** in free space, so navigation success measures Nav2 execution, not semantic
 correctness. **No real-robot experiment was performed.**
 
-Result: the dialogue chose a goal for 9 commands (all correct; the no-match
-command sent none), but Nav2 reached **none** of them (nav success rate
-0.00). AMCL diverged from the simulator's ground truth by 1–3 m, so the
-robot appeared to be inside walls ("Trajectory Hits Obstacle"; see `BLOCKERS.md` B1.4 and
-`results/sim/nav2_warning_counts.txt`). The simulator path is therefore **integrated but not
-working in this environment**. These rows show that the ROS 2 / Nav2 plumbing runs end to end;
-they are not evidence about navigation performance.
+Result: the dialogue chose a goal for 9 commands (goal accuracy
+1.00 on the target cases; the no-match command sent none), and
+Nav2 reached them with success rate 1.00 (mean
+50.3 s, median 48.3 s per goal). This is a
+single run of 10 cases without answer noise. It shows that the ROS 2 / Nav2 path works end to end
+in simulation, not how the method performs on a robot. Getting there required rendering the
+simulated lidar on the NVIDIA GPU: with the default Intel/Mesa rendering every lidar range was
+0.164 m and no goal was reached (`BLOCKERS.md` B1.4).
 
 | case_id | label | case_type | status | goal_id | correct | turns | nav_status | nav_duration_s | nav_error |
 |---|---|---|---|---|---|---|---|---|---|
-| t01 | simulation | ambiguous | goal | meeting_room_b | 1 | 2 | aborted | 42.29 | nav2 status 6 |
-| t04 | simulation | ambiguous | goal | meeting_room_c | 1 | 1 | aborted | 117.23 | nav2 status 6 |
-| t08 | simulation | ambiguous | goal | printer_room_2 | 1 | 1 | timeout | 180.00 | timeout 180.0s |
-| t13 | simulation | ambiguous | goal | restroom_1 | 1 | 1 | aborted | 63.06 | nav2 status 6 |
-| t17 | simulation | ambiguous | goal | robotics_lab | 1 | 1 | aborted | 72.49 | nav2 status 6 |
-| t20 | simulation | ambiguous | goal | hr_office | 1 | 1 | aborted | 42.99 | nav2 status 6 |
-| t31 | simulation | clear | goal | library | 1 | 0 | aborted | 42.00 | nav2 status 6 |
-| t33 | simulation | clear | goal | meeting_room_b | 1 | 0 | aborted | 39.99 | nav2 status 6 |
-| t36 | simulation | clear | goal | server_room | 1 | 0 | aborted | 42.01 | nav2 status 6 |
+| t01 | simulation | ambiguous | goal | meeting_room_b | 1 | 2 | succeeded | 42.56 | – |
+| t04 | simulation | ambiguous | goal | meeting_room_c | 1 | 1 | succeeded | 66.66 | – |
+| t08 | simulation | ambiguous | goal | printer_room_2 | 1 | 1 | succeeded | 54.36 | – |
+| t13 | simulation | ambiguous | goal | restroom_1 | 1 | 1 | succeeded | 104.50 | – |
+| t17 | simulation | ambiguous | goal | robotics_lab | 1 | 1 | succeeded | 51.46 | – |
+| t20 | simulation | ambiguous | goal | hr_office | 1 | 1 | succeeded | 23.21 | – |
+| t31 | simulation | clear | goal | library | 1 | 0 | succeeded | 45.51 | – |
+| t33 | simulation | clear | goal | meeting_room_b | 1 | 0 | succeeded | 16.57 | – |
+| t36 | simulation | clear | goal | server_room | 1 | 0 | succeeded | 48.31 | – |
 | t41 | simulation | no_match | no_match | – | 0 | 0 | not_sent | 0.00 | – |
 
 ### 4.8 H3 — online study
