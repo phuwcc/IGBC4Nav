@@ -12,7 +12,7 @@ from clarify_nav.config import FROZEN_PARAMS, load_config
 from clarify_nav.grounding import Grounder
 from clarify_nav.nav_client import make_executor
 from clarify_nav.policy import condition_by_name, run_dialogue
-from clarify_nav.question import UNKNOWN_LABEL, Question, parse_answer
+from clarify_nav.question import INVALID, UNKNOWN_LABEL, Question, parse_answer
 from clarify_nav.semantic_map import load_map
 
 
@@ -33,10 +33,15 @@ def main() -> None:
     def ask(q: Question) -> str | None:
         opts = ", ".join(smap.label(q.attr, o) for o in q.options)
         print(f"ROBOT: {q.text}   (options: {opts}, {UNKNOWN_LABEL['en']})")
-        text = input("USER : ") if args.interactive else (scripted.pop(0) if scripted else "")
         if not args.interactive:
+            text = scripted.pop(0) if scripted else ""
             print(f"USER : {text or UNKNOWN_LABEL['en']}")
-        return parse_answer(text, q, smap)
+            return parse_answer(text, q, smap)
+        while True:  # interactive: re-ask until the answer matches an option or "I don't know"
+            ans = parse_answer(input("USER : "), q, smap)
+            if ans != INVALID:
+                return ans
+            print("ROBOT: Sorry, please answer with one of the options (or \"I don't know\").")
 
     res = run_dialogue(g, condition_by_name(args.condition), cfg.policy, smap, ask, cfg.attributes)
     if res.status == "goal":
