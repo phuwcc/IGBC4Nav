@@ -1,0 +1,54 @@
+\begin{table}[t]\centering\small
+\caption{Paired differences (bootstrap over cases, 95\% CI) and exact McNemar.}
+\begin{tabular}{lllrrrrrrr}
+\toprule
+eps\_true & comparison & metric & diff & ci\_lo & ci\_hi & n\_cases & mcnemar\_b & mcnemar\_c & mcnemar\_p \\
+\midrule
+low & C - A & goal\_accuracy & 0.316 & 0.149 & 0.483 & 40.000 & 894.000 & 135.000 & 0.000 \\
+low & C - A & wrong\_goal\_rate & -0.385 & -0.533 & -0.242 & 40.000 & -- & -- & -- \\
+low & C - A & turns & 0.837 & 0.626 & 1.050 & 45.000 & -- & -- & -- \\
+low & C - B-dev & goal\_accuracy & 0.003 & 0.000 & 0.009 & 40.000 & 7.000 & 0.000 & 0.016 \\
+low & C - B-dev & wrong\_goal\_rate & 0.000 & 0.000 & 0.000 & 40.000 & -- & -- & -- \\
+low & C - B-dev & turns & 0.000 & 0.000 & 0.000 & 45.000 & -- & -- & -- \\
+low & C - B-mean & goal\_accuracy & 0.004 & -0.040 & 0.046 & 40.000 & -- & -- & -- \\
+low & C - B-mean & wrong\_goal\_rate & -0.014 & -0.043 & 0.001 & 40.000 & -- & -- & -- \\
+low & C - B-mean & turns & 0.030 & -0.036 & 0.098 & 45.000 & -- & -- & -- \\
+low & C - B-best & goal\_accuracy & -0.024 & -0.071 & 0.000 & 40.000 & 6.000 & 63.000 & 0.000 \\
+low & C - B-best & wrong\_goal\_rate & 0.000 & 0.000 & 0.001 & 40.000 & -- & -- & -- \\
+low & C - B-best & turns & 0.019 & 0.000 & 0.058 & 45.000 & -- & -- & -- \\
+low & C - D & goal\_accuracy & -0.029 & -0.076 & -0.002 & 40.000 & 0.000 & 69.000 & 0.000 \\
+low & C - D & wrong\_goal\_rate & -0.005 & -0.011 & -0.000 & 40.000 & -- & -- & -- \\
+low & C - D & turns & 0.020 & 0.000 & 0.060 & 45.000 & -- & -- & -- \\
+mid & C - A & goal\_accuracy & 0.253 & 0.091 & 0.413 & 40.000 & 809.000 & 201.000 & 0.000 \\
+mid & C - A & wrong\_goal\_rate & -0.323 & -0.470 & -0.184 & 40.000 & -- & -- & -- \\
+mid & C - A & turns & 0.824 & 0.617 & 1.032 & 45.000 & -- & -- & -- \\
+mid & C - B-dev & goal\_accuracy & 0.004 & 0.000 & 0.011 & 40.000 & 9.000 & 0.000 & 0.004 \\
+mid & C - B-dev & wrong\_goal\_rate & 0.000 & 0.000 & 0.000 & 40.000 & -- & -- & -- \\
+mid & C - B-dev & turns & 0.000 & 0.000 & 0.000 & 45.000 & -- & -- & -- \\
+mid & C - B-mean & goal\_accuracy & 0.004 & -0.033 & 0.039 & 40.000 & -- & -- & -- \\
+mid & C - B-mean & wrong\_goal\_rate & -0.012 & -0.037 & 0.003 & 40.000 & -- & -- & -- \\
+mid & C - B-mean & turns & 0.029 & -0.031 & 0.092 & 45.000 & -- & -- & -- \\
+mid & C - B-best & goal\_accuracy & -0.018 & -0.055 & 0.001 & 40.000 & 7.000 & 51.000 & 0.000 \\
+mid & C - B-best & wrong\_goal\_rate & -0.002 & -0.006 & 0.001 & 40.000 & -- & -- & -- \\
+mid & C - B-best & turns & 0.021 & 0.000 & 0.063 & 45.000 & -- & -- & -- \\
+mid & C - D & goal\_accuracy & -0.030 & -0.077 & -0.003 & 40.000 & 1.000 & 73.000 & 0.000 \\
+mid & C - D & wrong\_goal\_rate & -0.005 & -0.013 & 0.003 & 40.000 & -- & -- & -- \\
+mid & C - D & turns & 0.018 & 0.000 & 0.054 & 45.000 & -- & -- & -- \\
+high & C - A & goal\_accuracy & 0.198 & 0.043 & 0.351 & 40.000 & 727.000 & 252.000 & 0.000 \\
+high & C - A & wrong\_goal\_rate & -0.259 & -0.398 & -0.125 & 40.000 & -- & -- & -- \\
+high & C - A & turns & 0.824 & 0.619 & 1.029 & 45.000 & -- & -- & -- \\
+high & C - B-dev & goal\_accuracy & 0.002 & 0.000 & 0.006 & 40.000 & 5.000 & 0.000 & 0.062 \\
+high & C - B-dev & wrong\_goal\_rate & 0.000 & 0.000 & 0.000 & 40.000 & -- & -- & -- \\
+high & C - B-dev & turns & 0.000 & 0.000 & 0.000 & 45.000 & -- & -- & -- \\
+high & C - B-mean & goal\_accuracy & 0.005 & -0.026 & 0.035 & 40.000 & -- & -- & -- \\
+high & C - B-mean & wrong\_goal\_rate & -0.011 & -0.035 & 0.005 & 40.000 & -- & -- & -- \\
+high & C - B-mean & turns & 0.029 & -0.021 & 0.085 & 45.000 & -- & -- & -- \\
+high & C - B-best & goal\_accuracy & -0.010 & -0.037 & 0.005 & 40.000 & 14.000 & 38.000 & 0.001 \\
+high & C - B-best & wrong\_goal\_rate & -0.005 & -0.013 & 0.000 & 40.000 & -- & -- & -- \\
+high & C - B-best & turns & 0.019 & 0.000 & 0.056 & 45.000 & -- & -- & -- \\
+high & C - D & goal\_accuracy & -0.021 & -0.059 & 0.000 & 40.000 & 3.000 & 54.000 & 0.000 \\
+high & C - D & wrong\_goal\_rate & -0.006 & -0.013 & -0.000 & 40.000 & -- & -- & -- \\
+high & C - D & turns & 0.017 & 0.000 & 0.049 & 45.000 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

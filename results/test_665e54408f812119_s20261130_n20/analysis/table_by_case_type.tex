@@ -1,0 +1,72 @@
+\begin{table}[t]\centering\small
+\caption{Metrics stratified by case type.}
+\begin{tabular}{lllrrrr}
+\toprule
+eps\_true & case\_type & condition & Acc. & Wrong/FalseAct & Unres. & Turns \\
+\midrule
+high & ambiguous & A & 0.400 & 0.600 & 0.000 & 0.000 \\
+high & ambiguous & B-dev & 0.661 & 0.254 & 0.084 & 1.237 \\
+high & ambiguous & B-best & 0.677 & 0.261 & 0.062 & 1.209 \\
+high & ambiguous & B-worst & 0.632 & 0.277 & 0.092 & 1.240 \\
+high & ambiguous & B-mean & 0.657 & 0.269 & 0.074 & 1.193 \\
+high & ambiguous & C & 0.664 & 0.254 & 0.082 & 1.237 \\
+high & ambiguous & D & 0.692 & 0.262 & 0.046 & 1.212 \\
+high & clear & A & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & B-dev & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & B-best & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & B-worst & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & B-mean & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & C & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & clear & D & 1.000 & 0.000 & 0.000 & 0.000 \\
+high & no\_match & A & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & B-dev & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & B-best & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & B-worst & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & B-mean & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & C & -- & 0.000 & 1.000 & 0.000 \\
+high & no\_match & D & -- & 0.000 & 1.000 & 0.000 \\
+low & ambiguous & A & 0.400 & 0.600 & 0.000 & 0.000 \\
+low & ambiguous & B-dev & 0.818 & 0.086 & 0.096 & 1.256 \\
+low & ambiguous & B-best & 0.853 & 0.086 & 0.061 & 1.227 \\
+low & ambiguous & B-worst & 0.782 & 0.116 & 0.102 & 1.262 \\
+low & ambiguous & B-mean & 0.817 & 0.105 & 0.078 & 1.212 \\
+low & ambiguous & C & 0.822 & 0.086 & 0.092 & 1.256 \\
+low & ambiguous & D & 0.860 & 0.093 & 0.047 & 1.226 \\
+low & clear & A & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & B-dev & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & B-best & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & B-worst & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & B-mean & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & C & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & clear & D & 1.000 & 0.000 & 0.000 & 0.000 \\
+low & no\_match & A & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & B-dev & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & B-best & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & B-worst & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & B-mean & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & C & -- & 0.000 & 1.000 & 0.000 \\
+low & no\_match & D & -- & 0.000 & 1.000 & 0.000 \\
+mid & ambiguous & A & 0.400 & 0.600 & 0.000 & 0.000 \\
+mid & ambiguous & B-dev & 0.733 & 0.169 & 0.098 & 1.237 \\
+mid & ambiguous & B-best & 0.762 & 0.172 & 0.066 & 1.205 \\
+mid & ambiguous & B-worst & 0.701 & 0.197 & 0.103 & 1.245 \\
+mid & ambiguous & B-mean & 0.732 & 0.186 & 0.082 & 1.194 \\
+mid & ambiguous & C & 0.738 & 0.169 & 0.093 & 1.237 \\
+mid & ambiguous & D & 0.778 & 0.176 & 0.046 & 1.209 \\
+mid & clear & A & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & B-dev & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & B-best & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & B-worst & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & B-mean & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & C & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & clear & D & 1.000 & 0.000 & 0.000 & 0.000 \\
+mid & no\_match & A & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & B-dev & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & B-best & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & B-worst & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & B-mean & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & C & -- & 0.000 & 1.000 & 0.000 \\
+mid & no\_match & D & -- & 0.000 & 1.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

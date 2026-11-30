@@ -1,0 +1,5 @@
+condition,median_ms,p95_ms
+A,0.4628,0.8387
+B:floor-type-area-landmark,0.5465,0.9417
+C,0.5953,0.9783
+D,0.5802,0.9719
