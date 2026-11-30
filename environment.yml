@@ -1,0 +1,14 @@
+name: hri
+channels: [conda-forge]
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - numpy<2
+      - scipy
+      - scikit-learn
+      - pandas
+      - pyyaml
+      - matplotlib
+      - pytest
+      - ruff

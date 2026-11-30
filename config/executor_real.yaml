@@ -1,0 +1,13 @@
+# REAL TurtleBot 4 profile: configuration only, NOT tested. See REAL_ROBOT_TODO.md.
+# Same Nav2Executor class as `sim`; only these values differ.
+executor:
+  kind: real
+  namespace: ""            # TODO set if the robot runs namespaced (e.g. /robot1)
+  use_sim_time: false
+  map_frame: map
+  map_file: maps/real_floor.yaml   # TODO: map of the real floor
+  action_name: navigate_to_pose
+  server_wait_s: 15.0
+  timeout_s: 120.0
+  domain_id: 0             # TODO match ROS_DOMAIN_ID of the robot
+  limits: {max_linear_speed: 0.15, max_angular_speed: 0.5}   # conservative; enforce in Nav2 params

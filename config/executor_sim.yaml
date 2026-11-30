@@ -1,0 +1,12 @@
+# TurtleBot 4 Ignition simulator + Nav2 (localization on a known map).
+executor:
+  kind: sim
+  namespace: ""
+  use_sim_time: true
+  map_frame: map
+  map_file: /opt/ros/humble/share/turtlebot4_navigation/maps/warehouse.yaml
+  action_name: navigate_to_pose
+  server_wait_s: 30.0
+  timeout_s: 180.0
+  domain_id: 0
+  limits: {max_linear_speed: 0.31, max_angular_speed: 1.9}
