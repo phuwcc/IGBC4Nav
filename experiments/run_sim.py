@@ -66,8 +66,7 @@ def prepare_sim(initial: tuple[float, float, float], undock_timeout: float = 60.
     msg.pose.pose.orientation.z, msg.pose.pose.orientation.w = z, w
     msg.pose.covariance[0] = msg.pose.covariance[7] = 0.25
     msg.pose.covariance[35] = 0.07
-    for _ in range(5):
-        msg.header.stamp = node.get_clock().now().to_msg()
+    for _ in range(5):  # zero stamp = "latest": the setup node runs on wall time, AMCL on sim time
         pub.publish(msg)
         rclpy.spin_once(node, timeout_sec=0.5)
     notes.append(f"initial pose published at {initial}")
