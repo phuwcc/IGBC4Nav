@@ -23,3 +23,10 @@ One line each: assumption — reason.
 - Model eps grid on dev {0.03, 0.05, 0.08, 0.15, 0.3} excludes the test eps_true levels {0, 0.1, 0.2}, and the dev pilot user noise (eps 0.05, p_unknown 0.05) is not a test level — avoids the model eps trivially matching the world noise (proposal 4.3).
 - Dev selection objective U = accuracy - 0.5*wrong_goal_rate - 0.05*turns — a wrong goal is worse than asking or not acting (proposal: reduce wrong-goal rate); weights chosen a priori.
 - tau_floor = 0.5 and max_turns = 2 fixed (not tuned) — proposal fixes the 2-question limit; tau_floor 0.5 means "more likely than all alternatives combined".
+- Study: each participant gets ONE of the 24 fixed orders for B (from their code) instead of the dev-selected order — with B-dev, B and C trees were identical in 20 of 22 eligible dev situations, so the study would show no contrast; H3 concerns fixed-order questioning in general (offline analogue: B-mean). `--b-order` pins one order.
+- Study situations: 12 dev ambiguous cases ranked by how many fixed orders differ from C (most contrast first) — situations where every order asks what C asks cannot inform H3; disclosed in study/build_study.py and README.
+- Study floor map is a schematic drawn by wing (north/south/west/east), not from the placeholder poses — consistent with the "which wing" questions; labelled "placeholder".
+- Study Likert items are 7-point (1 = strongly disagree … 7 = strongly agree); preference asks "Robot 1 / Robot 2 / no difference" (block order, mapped to conditions in the code).
+- Simulator: maze world + maze.yaml map (warehouse needs Fuel downloads that hung); sim goal poses are auto-sampled free-space PLACEHOLDERS within 6 m of the spawn point (scripts/export_poses.py auto); `floor` has no physical meaning in the sim.
+- run_sim initialises AMCL from Gazebo's ground-truth robot pose (simulation-only shortcut; on the real robot the operator sets the initial pose in RViz).
+- run_sim uses ε_true = 0, p_unknown = 0 for the 10-case subset (t01 t04 t08 t13 t17 t20 t31 t33 t36 t41: 6 ambiguous, 3 clear, 1 no-match, fixed before running) — the sim run tests Nav2 execution, not the noise conditions.

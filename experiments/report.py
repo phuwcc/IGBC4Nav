@@ -56,6 +56,18 @@ def build(run_dir: Path) -> tuple[dict, dict]:
         v[f"sel.{k}"] = val
     v["cal.n_logloss"] = cal["n_cases_logloss"]
     v["cal.n_ece"] = cal["n_cases_ece"]
+    runs = pd.read_csv(
+        run_dir / "runs.csv",
+        usecols=["condition", "case_id", "case_type", "cand_recall"],
+        keep_default_na=False,
+    )
+    per_case = (
+        runs[(runs.condition == "C") & (runs.case_type != "no_match")]
+        .groupby("case_id")
+        .cand_recall.max()
+    )
+    v["n_target_cases"] = len(per_case)
+    v["n_recall_miss"] = int((per_case == 0).sum())
     for key, row in s["main"].items():
         lvl, cond = key.split("|")
         for m, x in row.items():
@@ -172,6 +184,7 @@ def main() -> None:
             print(k, "=", v[k])
         return
     text = fill(resolve(args.template).read_text(), v, tables)
+    text = re.sub(r"\A<!--.*?-->\s*", "", text, flags=re.S)  # drop the template's header comment
     resolve(args.out).write_text(text)
     print(f"wrote {args.out} from {run_dir}")
 

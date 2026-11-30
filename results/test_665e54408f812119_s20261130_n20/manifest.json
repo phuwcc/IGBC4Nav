@@ -682,7 +682,7 @@
   ],
   "conditions": 26
  },
- "git_commit": "d3dd71398e13bc94e257efa126d1a08a648093f5",
+ "git_commit": "a96733c4f77b39e885aaf714531cd3ec3633f268",
  "test_sha256": "ddb389afaa33a2cfd91ae3a455c71a9240773b1032af0d6eabf4f7bf913472f4",
  "files_sha256": {
   "runs.csv": "e4cb78703d2e270fe8eb8f379800cc8f18480b39c281e1c8ea937022df48369d",
@@ -692,5 +692,5 @@
  "python": "3.10.22",
  "numpy": "1.26.4",
  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
- "command": "/home/phuc/HRI/experiments/run_grid.py --split test --workers 12"
+ "command": "/home/phuc/HRI/experiments/run_grid.py --split test --workers 4"
 }

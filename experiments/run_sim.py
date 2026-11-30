@@ -33,11 +33,39 @@ from experiments.run_grid import git_commit, verify_frozen
 SUBSET = ("t01", "t04", "t08", "t13", "t17", "t20", "t31", "t33", "t36", "t41")
 
 
-def prepare_sim(initial: tuple[float, float, float], undock_timeout: float = 60.0) -> list[str]:
-    """Publish the AMCL initial pose and undock the robot (simulation setup only)."""
+def gazebo_pose(world: str, model: str = "turtlebot4") -> tuple[float, float, float]:
+    """Ground-truth (x, y, yaw) of a model from Ignition (SIMULATION ONLY: used to initialise
+    AMCL, since a wrong (0, 0, 0) guess left AMCL ~1 m off and every trajectory in collision)."""
+    import re
+    import subprocess
+
+    out = subprocess.run(
+        ["ign", "topic", "-e", "-t", f"/world/{world}/pose/info", "-n", "1"],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    ).stdout
+    block = out.split(f'name: "{model}"', 1)[1].split("name:", 1)[0]
+
+    def num(key: str, section: str) -> float:
+        sec = block.split(section, 1)[1] if section in block else ""
+        m = re.search(rf"\b{key}: (-?[0-9.e+-]+)", sec)
+        return float(m.group(1)) if m else 0.0
+
+    x, y = num("x", "position"), num("y", "position")
+    qz, qw = num("z", "orientation"), num("w", "orientation") or 1.0
+    return x, y, 2.0 * math.atan2(qz, qw)
+
+
+def prepare_sim(
+    initial: tuple[float, float, float] | None, world: str, undock_timeout: float = 60.0
+) -> list[str]:
+    """Undock, then publish the AMCL initial pose (ground truth from Gazebo unless given) and
+    request no-motion updates so AMCL converges (simulation setup only)."""
     import rclpy
     from geometry_msgs.msg import PoseWithCovarianceStamped
     from rclpy.action import ActionClient
+    from std_srvs.srv import Empty
 
     notes = []
     if not rclpy.ok():
@@ -58,19 +86,31 @@ def prepare_sim(initial: tuple[float, float, float], undock_timeout: float = 60.
             notes.append("undock: server not available")
     except ImportError:
         notes.append("undock: irobot_create_msgs not available")
+    if initial is None:
+        initial = gazebo_pose(world)
+        notes.append(
+            f"initial pose from Gazebo ground truth: {tuple(round(v, 3) for v in initial)}"
+        )
     pub = node.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
     msg = PoseWithCovarianceStamped()
     msg.header.frame_id = "map"
     msg.pose.pose.position.x, msg.pose.pose.position.y = initial[0], initial[1]
     _, _, z, w = yaw_to_quaternion(initial[2])
     msg.pose.pose.orientation.z, msg.pose.pose.orientation.w = z, w
-    msg.pose.covariance[0] = msg.pose.covariance[7] = 0.25
-    msg.pose.covariance[35] = 0.07
+    msg.pose.covariance[0] = msg.pose.covariance[7] = 0.05
+    msg.pose.covariance[35] = 0.02
     for _ in range(5):  # zero stamp = "latest": the setup node runs on wall time, AMCL on sim time
         pub.publish(msg)
         rclpy.spin_once(node, timeout_sec=0.5)
-    notes.append(f"initial pose published at {initial}")
-    time.sleep(3.0)
+    notes.append(f"initial pose published at {tuple(round(v, 3) for v in initial)}")
+    nomo = node.create_client(Empty, "request_nomotion_update")
+    if nomo.wait_for_service(timeout_sec=5.0):
+        for _ in range(15):
+            f = nomo.call_async(Empty.Request())
+            rclpy.spin_until_future_complete(node, f, timeout_sec=2.0)
+            time.sleep(0.2)
+        notes.append("amcl: 15 no-motion updates requested")
+    time.sleep(2.0)
     node.destroy_node()
     return notes
 
@@ -83,7 +123,14 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--executor", default="config/executor_sim.yaml")
     ap.add_argument("--poses", default="data/sim_poses.yaml")
-    ap.add_argument("--initial", type=float, nargs=3, default=(0.0, 0.0, 0.0))
+    ap.add_argument(
+        "--initial",
+        type=float,
+        nargs=3,
+        default=None,
+        help="AMCL initial pose x y yaw (default: Gazebo ground truth)",
+    )
+    ap.add_argument("--world", default="maze")
     ap.add_argument("--out", default="results/sim")
     ap.add_argument("--dry-run", action="store_true", help="fake executor, no ROS")
     args = ap.parse_args()
@@ -99,7 +146,7 @@ def main() -> None:
         executor = FakeExecutor(replace(cfg.executor, kind="fake"))
         label = "simulation-dryrun(fake executor)"
     else:
-        notes += prepare_sim(tuple(args.initial))
+        notes += prepare_sim(tuple(args.initial) if args.initial else None, args.world)
         executor = make_executor(cfg.executor)
         label = "simulation"
     rows = []
