@@ -1,0 +1,86 @@
+[
+ {
+  "id": "d18",
+  "set": "S1",
+  "command": "the office upstairs",
+  "target": "director_office",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d17",
+  "set": "S2",
+  "command": "something near the stairs upstairs",
+  "target": "finance_office",
+  "n_orders_differ": 22
+ },
+ {
+  "id": "d01",
+  "set": "S1",
+  "command": "meeting room please",
+  "target": "meeting_room_a",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d02",
+  "set": "S2",
+  "command": "I'm late for a meeting in the conference room",
+  "target": "meeting_room_c",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d03",
+  "set": "S1",
+  "command": "take me to the meetin room",
+  "target": "meeting_room_b",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d05",
+  "set": "S2",
+  "command": "conference room on the first floor",
+  "target": "meeting_room_b",
+  "n_orders_differ": 12
+ },
+ {
+  "id": "d16",
+  "set": "S1",
+  "command": "the room by the lift on floor 2",
+  "target": "meeting_room_c",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d06",
+  "set": "S2",
+  "command": "the printer room",
+  "target": "printer_room_1",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d07",
+  "set": "S1",
+  "command": "I want to make some copies",
+  "target": "printer_room_2",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d08",
+  "set": "S2",
+  "command": "where is the printer",
+  "target": "printer_room_1",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d23",
+  "set": "S1",
+  "command": "find me a copier",
+  "target": "printer_room_2",
+  "n_orders_differ": 20
+ },
+ {
+  "id": "d09",
+  "set": "S2",
+  "command": "restroom",
+  "target": "restroom_1",
+  "n_orders_differ": 12
+ }
+]
