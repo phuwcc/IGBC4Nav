@@ -1,0 +1,541 @@
+{
+ "split": "test",
+ "authored_by": "project author's tooling (blind, map-only)",
+ "cases": [
+  {
+   "id": "t01",
+   "command": "take me to the meeting room",
+   "type": "ambiguous",
+   "target": "meeting_room_b",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t02",
+   "command": "I need the conference room, please",
+   "type": "ambiguous",
+   "target": "meeting_room_c",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t03",
+   "command": "where's the meeting rom",
+   "type": "ambiguous",
+   "target": "meeting_room_a",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": "typo"
+  },
+  {
+   "id": "t04",
+   "command": "bring me to the meeting room near the lift",
+   "type": "ambiguous",
+   "target": "meeting_room_c",
+   "candidates": [
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t05",
+   "command": "the meeting room on the ground floor",
+   "type": "ambiguous",
+   "target": "meeting_room_a",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t06",
+   "command": "I have a meeting, take me there",
+   "type": "ambiguous",
+   "target": "meeting_room_b",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect"
+  },
+  {
+   "id": "t07",
+   "command": "conf room",
+   "type": "ambiguous",
+   "target": "meeting_room_a",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [
+    "area"
+   ],
+   "note": "abbreviation"
+  },
+  {
+   "id": "t08",
+   "command": "printer",
+   "type": "ambiguous",
+   "target": "printer_room_2",
+   "candidates": [
+    "printer_room_1",
+    "printer_room_2"
+   ],
+   "unknown_attrs": [],
+   "note": "one word"
+  },
+  {
+   "id": "t09",
+   "command": "I need to print something",
+   "type": "ambiguous",
+   "target": "printer_room_1",
+   "candidates": [
+    "printer_room_1",
+    "printer_room_2"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect"
+  },
+  {
+   "id": "t10",
+   "command": "go to the copy room",
+   "type": "ambiguous",
+   "target": "printer_room_2",
+   "candidates": [
+    "printer_room_1",
+    "printer_room_2"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t11",
+   "command": "where can I find a photocopier",
+   "type": "ambiguous",
+   "target": "printer_room_1",
+   "candidates": [
+    "printer_room_1",
+    "printer_room_2"
+   ],
+   "unknown_attrs": [
+    "floor"
+   ],
+   "note": ""
+  },
+  {
+   "id": "t12",
+   "command": "toilet please",
+   "type": "ambiguous",
+   "target": "restroom_2",
+   "candidates": [
+    "restroom_1",
+    "restroom_2"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t13",
+   "command": "I really need the bathroom",
+   "type": "ambiguous",
+   "target": "restroom_1",
+   "candidates": [
+    "restroom_1",
+    "restroom_2"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t14",
+   "command": "take me to the restrooms",
+   "type": "ambiguous",
+   "target": "restroom_2",
+   "candidates": [
+    "restroom_1",
+    "restroom_2"
+   ],
+   "unknown_attrs": [
+    "floor"
+   ],
+   "note": ""
+  },
+  {
+   "id": "t15",
+   "command": "nearest washroom",
+   "type": "ambiguous",
+   "target": "restroom_1",
+   "candidates": [
+    "restroom_1",
+    "restroom_2"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t16",
+   "command": "the lab",
+   "type": "ambiguous",
+   "target": "vision_lab",
+   "candidates": [
+    "vision_lab",
+    "robotics_lab"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t17",
+   "command": "take me to the laboratory upstairs",
+   "type": "ambiguous",
+   "target": "robotics_lab",
+   "candidates": [
+    "vision_lab",
+    "robotics_lab"
+   ],
+   "unknown_attrs": [],
+   "note": "floor mentioned but both labs are on floor 2"
+  },
+  {
+   "id": "t18",
+   "command": "my experiment is running in the lab, can you guide me",
+   "type": "ambiguous",
+   "target": "robotics_lab",
+   "candidates": [
+    "vision_lab",
+    "robotics_lab"
+   ],
+   "unknown_attrs": [
+    "area"
+   ],
+   "note": ""
+  },
+  {
+   "id": "t19",
+   "command": "the lab on the second floor",
+   "type": "ambiguous",
+   "target": "vision_lab",
+   "candidates": [
+    "vision_lab",
+    "robotics_lab"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t20",
+   "command": "the room next to the elevator upstairs",
+   "type": "ambiguous",
+   "target": "hr_office",
+   "candidates": [
+    "meeting_room_c",
+    "robotics_lab",
+    "hr_office"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect, cross-type"
+  },
+  {
+   "id": "t21",
+   "command": "something near the stairs on the first floor",
+   "type": "ambiguous",
+   "target": "server_room",
+   "candidates": [
+    "printer_room_1",
+    "server_room"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect, cross-type"
+  },
+  {
+   "id": "t22",
+   "command": "the office on the second floor",
+   "type": "ambiguous",
+   "target": "finance_office",
+   "candidates": [
+    "director_office",
+    "hr_office",
+    "finance_office"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t23",
+   "command": "somewhere quiet to take a phone call",
+   "type": "ambiguous",
+   "target": "phone_booth",
+   "candidates": [
+    "phone_booth",
+    "quiet_room"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect"
+  },
+  {
+   "id": "t24",
+   "command": "where can I grab lunch",
+   "type": "ambiguous",
+   "target": "staff_lounge",
+   "candidates": [
+    "cafeteria",
+    "staff_lounge"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect"
+  },
+  {
+   "id": "t25",
+   "command": "the room by the kitchen upstairs",
+   "type": "ambiguous",
+   "target": "printer_room_2",
+   "candidates": [
+    "printer_room_2",
+    "staff_lounge",
+    "phone_booth"
+   ],
+   "unknown_attrs": [
+    "type"
+   ],
+   "note": "indirect, cross-type"
+  },
+  {
+   "id": "t26",
+   "command": "meeting room east wing",
+   "type": "ambiguous",
+   "target": "meeting_room_b",
+   "candidates": [
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t27",
+   "command": "the toilets, I think they're in the east wing",
+   "type": "ambiguous",
+   "target": "restroom_1",
+   "candidates": [
+    "restroom_1",
+    "restroom_2"
+   ],
+   "unknown_attrs": [],
+   "note": "area does not separate the restrooms"
+  },
+  {
+   "id": "t28",
+   "command": "printing room pls",
+   "type": "ambiguous",
+   "target": "printer_room_2",
+   "candidates": [
+    "printer_room_1",
+    "printer_room_2"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t29",
+   "command": "could you take me to a meeting space",
+   "type": "ambiguous",
+   "target": "meeting_room_c",
+   "candidates": [
+    "meeting_room_a",
+    "meeting_room_b",
+    "meeting_room_c"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t30",
+   "command": "go to the one near reception",
+   "type": "ambiguous",
+   "target": "mail_room",
+   "candidates": [
+    "meeting_room_a",
+    "main_entrance",
+    "mail_room"
+   ],
+   "unknown_attrs": [],
+   "note": "indirect, cross-type"
+  },
+  {
+   "id": "t31",
+   "command": "take me to the library",
+   "type": "clear",
+   "target": "library",
+   "candidates": [
+    "library"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t32",
+   "command": "I need to see the director",
+   "type": "clear",
+   "target": "director_office",
+   "candidates": [
+    "director_office"
+   ],
+   "unknown_attrs": [],
+   "note": "partial name"
+  },
+  {
+   "id": "t33",
+   "command": "go to meeting room B",
+   "type": "clear",
+   "target": "meeting_room_b",
+   "candidates": [
+    "meeting_room_b"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t34",
+   "command": "the vision lab please",
+   "type": "clear",
+   "target": "vision_lab",
+   "candidates": [
+    "vision_lab"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t35",
+   "command": "where is the cafetria",
+   "type": "clear",
+   "target": "cafeteria",
+   "candidates": [
+    "cafeteria"
+   ],
+   "unknown_attrs": [],
+   "note": "typo"
+  },
+  {
+   "id": "t36",
+   "command": "bring me to the server room",
+   "type": "clear",
+   "target": "server_room",
+   "candidates": [
+    "server_room"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t37",
+   "command": "I'm looking for the lab by the staircase",
+   "type": "clear",
+   "target": "vision_lab",
+   "candidates": [
+    "vision_lab"
+   ],
+   "unknown_attrs": [],
+   "note": "attribute disambiguates"
+  },
+  {
+   "id": "t38",
+   "command": "IT support, please",
+   "type": "clear",
+   "target": "it_helpdesk",
+   "candidates": [
+    "it_helpdesk"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t39",
+   "command": "take me to room 209",
+   "type": "clear",
+   "target": "restroom_2",
+   "candidates": [
+    "restroom_2"
+   ],
+   "unknown_attrs": [],
+   "note": "room number"
+  },
+  {
+   "id": "t40",
+   "command": "human resources",
+   "type": "clear",
+   "target": "hr_office",
+   "candidates": [
+    "hr_office"
+   ],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t41",
+   "command": "take me to the swimming pool",
+   "type": "no_match",
+   "target": null,
+   "candidates": [],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t42",
+   "command": "take me to the bike shed",
+   "type": "no_match",
+   "target": null,
+   "candidates": [],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t43",
+   "command": "where is the gym",
+   "type": "no_match",
+   "target": null,
+   "candidates": [],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t44",
+   "command": "bring me to the rooftop terrace",
+   "type": "no_match",
+   "target": null,
+   "candidates": [],
+   "unknown_attrs": [],
+   "note": ""
+  },
+  {
+   "id": "t45",
+   "command": "take me to the chemistry department",
+   "type": "no_match",
+   "target": null,
+   "candidates": [],
+   "unknown_attrs": [],
+   "note": ""
+  }
+ ]
+}

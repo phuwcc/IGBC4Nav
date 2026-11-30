@@ -25,7 +25,7 @@ class GroundingParams:
     ngram_min: int = 2
     ngram_max: int = 4
     alias_bonus: float = 0.3
-    attr_bonus: float = 0.15
+    attr_bonus: float = 0.25
     min_match: float = 0.45
     max_candidates: int = 5
     cand_margin: float = 0.35

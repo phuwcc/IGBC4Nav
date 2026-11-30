@@ -93,11 +93,25 @@ class Grounder:
     def __init__(self, smap: SemanticMap, params: GroundingParams | None = None) -> None:
         self.smap = smap
         self.params = params or GroundingParams()
+        self._attr_phrases: list[tuple[str, str, str]] = sorted(
+            (
+                (attr, value, normalize(al))
+                for attr, vals in smap.attribute_aliases.items()
+                for value, als in vals.items()
+                for al in als
+            ),
+            key=lambda t: -len(t[2]),
+        )
+        # TF-IDF index: place strings with attribute phrases removed ("upstairs toilets" ->
+        # "toilets"), so attribute words in a command do not match aliases that contain them;
+        # attribute mentions are scored separately by the attribute bonus.
         strings: list[str] = []
         owner: list[int] = []
         for i, place in enumerate(smap.places):
             for s in smap.place_strings(place):
                 n = normalize(s)
+                stripped = self.mentions(n)[1]
+                n = stripped or n
                 if n:
                     strings.append(n)
                     owner.append(i)
@@ -118,15 +132,6 @@ class Grounder:
             for i, p in enumerate(smap.places)
             for s in smap.type_aliases.get(p.type, ())
         ]
-        self._attr_phrases: list[tuple[str, str, str]] = sorted(
-            (
-                (attr, value, normalize(al))
-                for attr, vals in smap.attribute_aliases.items()
-                for value, als in vals.items()
-                for al in als
-            ),
-            key=lambda t: -len(t[2]),
-        )
 
     # ------------------------------------------------------------------ helpers
     def _tfidf_sim(self, phrase: str) -> np.ndarray:

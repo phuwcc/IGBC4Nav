@@ -6,7 +6,7 @@ grounding:
   ngram_min: 2
   ngram_max: 4
   alias_bonus: 0.3      # exact alias (whole-phrase) match bonus
-  attr_bonus: 0.15      # bonus per attribute value mentioned in the command (e.g. "near the lift")
+  attr_bonus: 0.25      # bonus per attribute value mentioned in the command (e.g. "near the lift")
   min_match: 0.45       # max score below this -> no_match
   max_candidates: 5
   cand_margin: 0.35     # candidates must score within this of the best
