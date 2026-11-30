@@ -1,61 +1,81 @@
 # Clarifying Navigation Intent on TurtleBot 4
 
-HRI course project. A user gives a short English command ("take me to the meeting room"); the map
-may contain several matching places. The robot decides **when** to ask a clarifying question,
-**what** to ask (Expected Information Gain over a Bayesian belief) and when to send a goal to
-Nav2. Pure Python, no LLM; ROS 2 code only in `clarify_nav/ros/`.
+A robot receives a short English navigation command ("take me to the meeting room") on a map with
+several matching places, and decides when to ask a clarifying question, what to ask (Expected
+Information Gain over a Bayesian belief) and when to send the goal to Nav2. Offline evaluation with
+simulated users, TurtleBot 4 simulator (Nav2, Gazebo) and an online user study. No LLM.
 
-**Status:** offline evaluation done · simulator: 9/9 goals reached by Nav2 (`results/sim/`) ·
-real robot: not run (`REAL_ROBOT_TODO.md`) · study: page ready, data so far only SYNTHETIC.
+## Install
 
-## Run
-Every script handles `cd`, the conda env `hri` and ROS itself; run them from anywhere.
+Python 3.10 (matches ROS 2 Humble). Miniconda in `~/miniconda3`, conda env `hri`.
 
-| What | Command |
-|---|---|
-| One-time setup (env + package) | `~/HRI/scripts/setup.sh` |
-| Tests + lint | `~/HRI/scripts/check.sh` |
-| Demo: clear / ambiguous / no-match | `~/HRI/scripts/demo.sh` |
-| Talk to the robot (text, no ROS) | `~/HRI/scripts/chat.sh "take me to the meeting room"` |
-| Reproduce all results (~1.5 min) | `~/HRI/scripts/reproduce.sh` |
-| Study: build trees + open page | `~/HRI/scripts/study.sh` |
-| Study: analyse Google Form CSV | `~/HRI/scripts/study.sh analyze ~/Downloads/responses.csv` |
-| Study: SYNTHETIC format demo | `~/HRI/scripts/study.sh demo` |
-
-### Simulator (TurtleBot 4 + Nav2, simulation only)
 ```bash
-~/HRI/scripts/sim_up.sh        # terminal 1: Gazebo (maze) + AMCL + Nav2; leave running
-~/HRI/scripts/sim_run.sh       # terminal 2: 10 test cases -> Nav2 -> results/sim/
-~/HRI/scripts/sim_chat.sh      # terminal 2 (instead): type commands, answer the robot's questions
-~/HRI/scripts/sim_stop.sh      # stop everything and clean ROS shared memory
-```
-`sim_up.sh true` also opens RViz. On a machine without an NVIDIA GPU use
-`NVIDIA=0 ~/HRI/scripts/sim_up.sh`. Why the GPU settings are needed: `BLOCKERS.md` B1.
-`sim_stop.sh` stops **all** ROS 2 Humble processes on the machine.
-
-## Results
-| Where | What |
-|---|---|
-| `REPORT_DRAFT.md` | report draft; every number is filled in from `results/` |
-| `results/test_*/analysis/` | tables (`.csv`, `.tex`), figures (`.pdf`, `.png`), `summary.json` |
-| `results/test_*/manifest.json` | config hash, git commit, seeds, `runs.csv` sha256 |
-| `results/calibration/` | temperature fit, ECE / log-loss, reliability diagram, dev sweep |
-| `results/sim/` | simulator run (rows labelled "simulation"); failed attempts in `attempts/` |
-
-Same seed ⇒ byte-identical `runs.csv`. `run_grid` refuses the test split unless the dev-frozen
-parameters (`data/frozen_params.yaml`) and all hashes match.
-
-## Repository
-```
-clarify_nav/   grounding, belief, question (IG), policy (shared A/B/C/D loop), user_sim, metrics,
-               nav_client (executor: fake | sim | real), ros/ (node + launch files)
-config/        default.yaml, experiment.yaml, executor_{fake,sim,real}.yaml
-data/          places.yaml (24 places), dev.json, test.json (+ sha256), frozen_params.yaml, sim_poses.yaml
-experiments/   validate_cases, calibrate, run_grid, analyze, sensitivity, report, run_sim
-scripts/       the .sh entry points above, demo.py, sim_chat.py, export_poses.py, write_cases.py
-study/         build_study.py, web/ (offline page, VI/EN), analyze_study.py
+cd ~/HRI
+scripts/setup.sh                  # create the conda env `hri` if missing, pip install -e .
+scripts/check.sh                  # unit tests + ruff
 ```
 
-## Documents
-`REPORT_DRAFT.md` · `ASSUMPTIONS.md` · `BLOCKERS.md` · `REVIEW.md` · `REAL_ROBOT_TODO.md` ·
-`PROGRESS.md`
+Every script activates the env (and ROS where needed) itself, so it can be run from anywhere.
+
+## Talk to the robot (text, no ROS)
+
+```bash
+scripts/demo.sh                                       # clear / ambiguous / no-match dialogues
+scripts/chat.sh "take me to the meeting room"         # answer the robot's questions yourself
+```
+
+## Offline experiments
+
+Conditions A (always act), B (fixed question order, 24 orders), C (Information Gain + Bayes) and
+D (IG + hard filter) on 45 frozen test cases with simulated users at three noise levels.
+Parameters are tuned on the dev split only; the test run is refused unless they match.
+
+```bash
+scripts/reproduce.sh              # validate -> calibrate (dev) -> test grid -> analysis -> report (~1.5 min)
+scripts/reproduce.sh 4            # same, with 4 worker processes
+```
+
+Results go to `results/` and `REPORT_DRAFT.md`, whose numbers are filled in from `results/`.
+
+## Simulator (ROS 2, Nav2, Gazebo)
+
+TurtleBot 4 in Ignition Gazebo (maze world) with AMCL and Nav2. Needs ROS 2 Humble and the
+TurtleBot 4 simulator packages. Rows in `results/sim/` are labelled "simulation".
+
+```bash
+scripts/sim_up.sh                 # terminal 1: simulator + Nav2 (add `true` to open RViz)
+scripts/sim_run.sh                # terminal 2: 10 test cases -> goals to Nav2 -> results/sim/
+scripts/sim_chat.sh               # terminal 2 (instead): type commands, answer the robot
+scripts/sim_stop.sh               # stop all ROS 2 processes, clean DDS shared memory
+```
+
+On a machine without an NVIDIA GPU use `NVIDIA=0 scripts/sim_up.sh`; the GPU and DDS settings
+are explained in `BLOCKERS.md`. The real robot is not run yet: `REAL_ROBOT_TODO.md`.
+
+## Online study
+
+Static page (Vietnamese / English, no server) comparing B and C over precomputed decision trees;
+participants paste a result code into a Google Form.
+
+```bash
+scripts/study.sh                              # build the decision trees, open the page
+scripts/study.sh analyze ~/Downloads/form.csv # analyse the Google Form export
+scripts/study.sh demo                         # same analysis on SYNTHETIC codes (format only)
+```
+
+## Layout
+
+| Directory | Contents |
+| --- | --- |
+| `clarify_nav/grounding.py`, `belief.py` | Command → place scores (TF-IDF + aliases), softmax belief, entropy |
+| `clarify_nav/question.py`, `policy.py` | Questions, noisy answer model, Information Gain; the shared A/B/C/D dialogue loop |
+| `clarify_nav/user_sim.py`, `metrics.py`, `runner.py` | Simulated user, metrics and statistics, experiment harness |
+| `clarify_nav/nav_client.py`, `ros/` | Goal executors (`fake` / `sim` / `real`), ROS 2 node and launch files |
+| `config/` | Model, experiment grid, executor profiles, Fast DDS profile |
+| `data/` | Semantic map (24 places), dev / test cases, frozen parameters, simulator poses |
+| `experiments/` | Validation, calibration, grid run, analysis, report, simulator run |
+| `study/` | Decision-tree builder, web page, study analysis |
+| `scripts/` | The entry points above |
+| `results/` | Calibration, test run (tables, figures, manifest), simulator, study |
+
+Documents: `REPORT_DRAFT.md`, `ASSUMPTIONS.md`, `BLOCKERS.md`, `REVIEW.md`, `REAL_ROBOT_TODO.md`.
