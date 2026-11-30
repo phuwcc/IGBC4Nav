@@ -1,0 +1,13 @@
+policy:
+  T: 0.0852
+  eps: 0.03
+  tau: 0.8
+  delta: 0.01
+b_dev_order: B:floor-type-area-landmark
+dev_results_sha256: bb0330b5c245a1dd5ad921fec0ea2c7559db3e06a77cf4c78513b25099f54d96
+dev_results_files:
+- results/calibration/dev_sweep.csv
+- results/calibration/dev_b_orders.csv
+dev_cases_sha256: 8b903113a9e61538cbf72b028cd9f010e1741ca3c96912488243ba04cbaf0d12
+base_config_hash: bec53b4fa7db5a42
+note: Tuned on dev only by experiments/calibrate.py. Do not edit by hand.

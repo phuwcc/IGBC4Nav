@@ -127,3 +127,36 @@ def wilson_ci(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     c = (ph + z**2 / (2 * n)) / den
     h = z * np.sqrt(ph * (1 - ph) / n + z**2 / (4 * n**2)) / den
     return float(c - h), float(c + h)
+
+
+# ----------------------------------------------------------------------------- calibration
+def expected_calibration_error(
+    confidence: Sequence[float], correct: Sequence[int], n_bins: int = 15
+) -> float:
+    """ECE with equal-width bins on [0, 1]: sum_b |B|/n * |acc(B) - conf(B)|."""
+    conf = np.asarray(confidence, dtype=float)
+    corr = np.asarray(correct, dtype=float)
+    bins = np.minimum((conf * n_bins).astype(int), n_bins - 1)
+    ece = 0.0
+    for b in range(n_bins):
+        m = bins == b
+        if m.any():
+            ece += m.mean() * abs(corr[m].mean() - conf[m].mean())
+    return float(ece)
+
+
+def reliability_bins(
+    confidence: Sequence[float], correct: Sequence[int], n_bins: int = 15
+) -> pd.DataFrame:
+    """Per-bin mean confidence, accuracy and count (for reliability diagrams)."""
+    conf = np.asarray(confidence, dtype=float)
+    corr = np.asarray(correct, dtype=float)
+    bins = np.minimum((conf * n_bins).astype(int), n_bins - 1)
+    rows = []
+    for b in range(n_bins):
+        m = bins == b
+        if m.any():
+            rows.append(
+                {"bin": b, "conf": conf[m].mean(), "acc": corr[m].mean(), "n": int(m.sum())}
+            )
+    return pd.DataFrame(rows)

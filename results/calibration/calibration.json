@@ -1,0 +1,38 @@
+{
+  "raw_T1": {
+    "T": 1.0,
+    "log_loss": 0.6447228429432481,
+    "ece15": 0.09043621442291708
+  },
+  "default_T": {
+    "T": 0.1,
+    "log_loss": 0.5900532514301365,
+    "ece15": 0.11073970716596887
+  },
+  "fitted_T": {
+    "T": 0.0852,
+    "log_loss": 0.5891460079359041,
+    "ece15": 0.10966731968877055
+  },
+  "n_cases_logloss": 31,
+  "n_cases_ece": 32,
+  "selected": {
+    "T": 0.0852,
+    "eps": 0.03,
+    "tau": 0.8,
+    "delta": 0.01
+  },
+  "selected_dev_summary": {
+    "goal_accuracy": 0.928125,
+    "wrong_goal_rate": 0.0625,
+    "turns": 0.7055555556,
+    "U": 0.8615972222
+  },
+  "b_dev_order": "B:floor-type-area-landmark",
+  "dev_user": {
+    "eps": 0.05,
+    "p_unknown": 0.05,
+    "seeds": 10
+  },
+  "objective": "U = goal_accuracy - 0.5*wrong_goal_rate - 0.05*turns"
+}
