@@ -10,7 +10,8 @@ simulated users, TurtleBot 4 simulator (Nav2, Gazebo) and an online user study. 
 Python 3.10 (matches ROS 2 Humble). Miniconda in `~/miniconda3`, conda env `hri`.
 
 ```bash
-cd ~/HRI
+git clone https://github.com/phuwcc/IGBC4Nav.git ~/IGBC4Nav
+cd ~/IGBC4Nav
 scripts/setup.sh                  # create the conda env `hri` if missing, pip install -e .
 scripts/check.sh                  # unit tests + ruff
 ```
