@@ -1,0 +1,27 @@
+[simulation] t01 'take me to the meeting room' -> goal meeting_room_b turns=2 nav=timeout 180.0s
+[simulation] t04 'bring me to the meeting room near the lift' -> goal meeting_room_c turns=1 nav=aborted 42.08s
+[simulation] t08 'printer' -> goal printer_room_2 turns=1 nav=aborted 45.97s
+Traceback (most recent call last):
+  File "/home/phuc/miniconda3/envs/hri/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/phuc/miniconda3/envs/hri/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/phuc/HRI/experiments/run_sim.py", line 183, in <module>
+    main()
+  File "/home/phuc/HRI/experiments/run_sim.py", line 127, in main
+    nav = executor.execute(res.goal_id, pose)
+  File "/home/phuc/HRI/clarify_nav/nav_client.py", line 128, in execute
+    if not self._spin_until(res_f, self.params.timeout_s):
+  File "/home/phuc/HRI/clarify_nav/nav_client.py", line 103, in _spin_until
+    self._rclpy.spin_once(self.node, timeout_sec=min(0.1, remaining))
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 208, in spin_once
+    executor.spin_once(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

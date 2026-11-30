@@ -1,0 +1,51 @@
+{
+ "label": "simulation",
+ "cases": [
+  "t01",
+  "t04",
+  "t08",
+  "t13",
+  "t17",
+  "t20",
+  "t31",
+  "t33",
+  "t36",
+  "t41"
+ ],
+ "executor": {
+  "kind": "sim",
+  "namespace": "",
+  "use_sim_time": true,
+  "map_frame": "map",
+  "map_file": "/opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml",
+  "action_name": "navigate_to_pose",
+  "server_wait_s": 30.0,
+  "timeout_s": 180.0,
+  "domain_id": 0,
+  "limits": {
+   "max_linear_speed": 0.31,
+   "max_angular_speed": 1.9
+  }
+ },
+ "poses": "data/sim_poses.yaml",
+ "frozen_policy": {
+  "T": 0.0852,
+  "eps": 0.03,
+  "tau": 0.8,
+  "delta": 0.01
+ },
+ "notes": [
+  "initial pose published at (0.0, 0.0, 0.0)"
+ ],
+ "git_commit": "5b90dd4b2dd6bdfa784f8d6d46b574a484b43449-dirty",
+ "summary": {
+  "label": "simulation",
+  "n_cases": 10,
+  "goal_accuracy_target_cases": 1.0,
+  "n_goals_sent": 9,
+  "nav_success_rate": 0.0,
+  "nav_duration_s_mean": 0.0011111111111111111,
+  "nav_duration_s_median": 0.0
+ },
+ "disclaimer": "Simulator results only. No real-robot run was performed."
+}

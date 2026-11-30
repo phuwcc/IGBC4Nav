@@ -136,6 +136,14 @@ TurtleBot 4 Ignition simulator (maze world, AMCL on the maze map). Goal poses ar
 **placeholders** in free space, so navigation success measures Nav2 execution, not semantic
 correctness. **No real-robot experiment was performed.**
 
+Result: the dialogue chose a goal for {{sim.n_goals_sent}} commands (all correct; the no-match
+command sent none), but Nav2 reached **none** of them (nav success rate
+{{sim.nav_success_rate:.2f}}). AMCL diverged from the simulator's ground truth by 1–3 m, so the
+robot appeared to be inside walls ("Trajectory Hits Obstacle"; see `BLOCKERS.md` B1.4 and
+`results/sim/nav2_warning_counts.txt`). The simulator path is therefore **integrated but not
+working in this environment**. These rows show that the ROS 2 / Nav2 plumbing runs end to end;
+they are not evidence about navigation performance.
+
 {{table:sim}}
 
 ### 4.8 H3 — online study

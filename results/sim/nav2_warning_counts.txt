@@ -1,0 +1,10 @@
+   1010 [controller_server-50] [WARN]  [controller_server]: No valid trajectories out of 419! 
+   1010 [controller_server-50] [ERROR]  [DWBLocalPlanner]: No valid trajectories out of 419! 
+    983 [controller_server-50] [ERROR]  [DWBLocalPlanner]: 1.00: BaseObstacle/Trajectory Hits Obstacle.
+    212 [controller_server-50] [WARN]  [DWBLocalPlanner]: A scoring function failed to prepare
+    106 [controller_server-50] [ERROR]  [GoalDistCritic]: None of the points of the global plan were in the local costmap.
+    101 [planner_server-52] [WARN]  [planner_server]: GridBased: failed to create plan with tolerance 0.50.
+    100 [planner_server-52] [WARN]  [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+     72 [controller_server-50] [WARN]  [controller_server]: [follow_path] [ActionServer] Aborting handle.
+     52 [controller_server-50] [ERROR]  [controller_server]: Controller patience exceeded
+     38 [controller_server-50] [ERROR]  [PathDistCritic]: None of the 103 first of 103 (103) points of the global plan were in the local costmap and free

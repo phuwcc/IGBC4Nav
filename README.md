@@ -7,8 +7,9 @@ to stop and send a goal to Nav2. No LLM, no external API: pure Python (numpy, sc
 scikit-learn, pandas, pyyaml, matplotlib). ROS 2 code lives only in `clarify_nav/ros/` and is
 imported lazily.
 
-**Status:** offline evaluation complete; Nav2 integration written and exercised in the
-TurtleBot 4 **simulator** (see "Simulator" below and `BLOCKERS.md` for what did/did not run);
+**Status:** offline evaluation complete. The Nav2 integration is written, and the simulator stack
+comes up and accepts goals, but in this environment **Nav2 reached 0/9 goals in simulation**
+(AMCL diverged from ground truth; `BLOCKERS.md` B1.4). The sim path is integrated but not working;
 **nothing has been run on a real robot** (`REAL_ROBOT_TODO.md`). Study page built; the study
 analysis has only been run on **synthetic** codes.
 

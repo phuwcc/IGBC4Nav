@@ -1,0 +1,19 @@
+[simulation] t01 'take me to the meeting room' -> goal meeting_room_b turns=2 nav=aborted 42.29s
+[simulation] t04 'bring me to the meeting room near the lift' -> goal meeting_room_c turns=1 nav=aborted 117.23s
+[simulation] t08 'printer' -> goal printer_room_2 turns=1 nav=timeout 180.0s
+[simulation] t13 'I really need the bathroom' -> goal restroom_1 turns=1 nav=aborted 63.06s
+[simulation] t17 'take me to the laboratory upstairs' -> goal robotics_lab turns=1 nav=aborted 72.49s
+[simulation] t20 'the room next to the elevator upstairs' -> goal hr_office turns=1 nav=aborted 42.99s
+[simulation] t31 'take me to the library' -> goal library turns=0 nav=aborted 42.0s
+[simulation] t33 'go to meeting room B' -> goal meeting_room_b turns=0 nav=aborted 39.99s
+[simulation] t36 'bring me to the server room' -> goal server_room turns=0 nav=aborted 42.01s
+[simulation] t41 'take me to the swimming pool' -> no_match None turns=0 nav=not_sent 0.0s
+{
+ "label": "simulation",
+ "n_cases": 10,
+ "goal_accuracy_target_cases": 1.0,
+ "n_goals_sent": 9,
+ "nav_success_rate": 0.0,
+ "nav_duration_s_mean": 71.34,
+ "nav_duration_s_median": 42.99
+}

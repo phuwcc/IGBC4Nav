@@ -257,12 +257,31 @@ Processing time per command (grounding + policy, best of 3, this laptop):
 | D | 0.655 | 1.183 |
 
 ### 4.7 Nav2 in the simulator (simulation only)
-Status: **NOT run in this environment (see BLOCKERS.md)**. Ten fixed test cases ran through C (ε_true = 0, p_unknown = 0) in the
+Status: **run in this environment (TurtleBot 4 Ignition simulator)**. Ten fixed test cases ran through C (ε_true = 0, p_unknown = 0) in the
 TurtleBot 4 Ignition simulator (maze world, AMCL on the maze map). Goal poses are auto-sampled
 **placeholders** in free space, so navigation success measures Nav2 execution, not semantic
 correctness. **No real-robot experiment was performed.**
 
-_No simulator rows: the simulator run did not complete here._
+Result: the dialogue chose a goal for 9 commands (all correct; the no-match
+command sent none), but Nav2 reached **none** of them (nav success rate
+0.00). AMCL diverged from the simulator's ground truth by 1–3 m, so the
+robot appeared to be inside walls ("Trajectory Hits Obstacle"; see `BLOCKERS.md` B1.4 and
+`results/sim/nav2_warning_counts.txt`). The simulator path is therefore **integrated but not
+working in this environment**. These rows show that the ROS 2 / Nav2 plumbing runs end to end;
+they are not evidence about navigation performance.
+
+| case_id | label | case_type | status | goal_id | correct | turns | nav_status | nav_duration_s | nav_error |
+|---|---|---|---|---|---|---|---|---|---|
+| t01 | simulation | ambiguous | goal | meeting_room_b | 1 | 2 | aborted | 42.29 | nav2 status 6 |
+| t04 | simulation | ambiguous | goal | meeting_room_c | 1 | 1 | aborted | 117.23 | nav2 status 6 |
+| t08 | simulation | ambiguous | goal | printer_room_2 | 1 | 1 | timeout | 180.00 | timeout 180.0s |
+| t13 | simulation | ambiguous | goal | restroom_1 | 1 | 1 | aborted | 63.06 | nav2 status 6 |
+| t17 | simulation | ambiguous | goal | robotics_lab | 1 | 1 | aborted | 72.49 | nav2 status 6 |
+| t20 | simulation | ambiguous | goal | hr_office | 1 | 1 | aborted | 42.99 | nav2 status 6 |
+| t31 | simulation | clear | goal | library | 1 | 0 | aborted | 42.00 | nav2 status 6 |
+| t33 | simulation | clear | goal | meeting_room_b | 1 | 0 | aborted | 39.99 | nav2 status 6 |
+| t36 | simulation | clear | goal | server_room | 1 | 0 | aborted | 42.01 | nav2 status 6 |
+| t41 | simulation | no_match | no_match | – | 0 | 0 | not_sent | 0.00 | – |
 
 ### 4.8 H3 — online study
 The study page, the precomputed B/C decision trees and the analysis script are complete. **No
