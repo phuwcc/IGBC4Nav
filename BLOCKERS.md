@@ -13,7 +13,12 @@ and `clarify_nav/ros/launch/sim.launch.py`.
    rejected). Work-arounds: Nav2 starts 45 s after the simulator (`nav2_delay`), and
    `sim_up.sh` runs `fastdds shm clean` first. Stale Fast DDS shared-memory segments left by
    killed runs (272 files in `/dev/shm`) made the lifecycle service calls hang; after cleaning,
-   bring-up went through immediately.
+   bring-up went through immediately. Cleaning alone was not reliable: in a later launch
+   `gz_ros2_control` never received the robot description over a service call, so Gazebo
+   stalled at start-up (no /clock). Final fix: Fast DDS runs **UDP-only**
+   (`config/fastdds_udp.xml` via `FASTRTPS_DEFAULT_PROFILES_FILE`, set by `sim_up.sh` and by
+   every ROS-side script through `scripts/_env.sh`); start-up, `sim_run.sh` and `sim_chat.sh`
+   then worked end to end.
 3. **Gazebo GUI stalled the server** after "libEGL warning: egl: failed to create dri2 screen".
    Work-around: run the server only (`-s`, `gui:=false` default) and set
    `IGN_GAZEBO_SYSTEM_PLUGIN_PATH` so `libign_ros2_control-system.so` loads.

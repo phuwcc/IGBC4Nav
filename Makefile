@@ -41,5 +41,5 @@ study:
 	$(PY) -m study.make_synthetic_codes
 	$(PY) -m study.analyze_study study/example_synthetic_codes.csv
 
-sim:                  ## needs ROS 2 Humble + TurtleBot 4 simulator running (scripts/sim_up.sh)
-	bash -c "source /opt/ros/humble/setup.bash && $(PY) -m experiments.run_sim"
+sim:                  ## needs the simulator running (scripts/sim_up.sh)
+	scripts/sim_run.sh

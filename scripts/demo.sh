@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Three demo dialogues (condition C, frozen params, fake executor): clear, ambiguous with one
-# question, no-match.
+# Three scripted dialogues (condition C, frozen params, fake executor):
+# clear command, ambiguous command with one question, no-match command.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-PY="${PY:-python}"
+source "$(dirname "$0")/_env.sh"
 echo "== 1. clear command =="
-$PY scripts/demo.py "take me to the library"
+python scripts/demo.py "take me to the library"
 echo; echo "== 2. ambiguous command, one question =="
-$PY scripts/demo.py "I need the toilet" --answers "upstairs"
+python scripts/demo.py "I need the toilet" --answers "upstairs"
 echo; echo "== 3. no-match command =="
-$PY scripts/demo.py "take me to the swimming pool"
+python scripts/demo.py "take me to the swimming pool"

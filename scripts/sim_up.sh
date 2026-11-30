@@ -8,6 +8,9 @@ set +u; source /opt/ros/humble/setup.bash; set -u
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
 # Stale Fast DDS shared-memory files from killed runs made Nav2 lifecycle service calls hang.
 fastdds shm clean >/dev/null 2>&1 || true
+# ... and use UDP-only Fast DDS: over shared memory, service responses were still lost at times
+# (gz_ros2_control never received the robot description, so Gazebo stalled at start-up).
+export FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/config/fastdds_udp.xml"
 # On this hybrid Intel+NVIDIA laptop the GPU lidar returns a constant 0.164 m with Mesa (Intel)
 # rendering, so render the sensors on the NVIDIA GPU (PRIME offload). Threaded GL optimisations
 # off: with them the NVIDIA 580 driver segfaulted inside Gazebo after a few minutes.
