@@ -1,0 +1,69 @@
+# Semantic map: 24 places, 2 floors. POSES ARE PLACEHOLDERS (see ASSUMPTIONS.md); replace them with
+# poses recorded in the real/sim Nav2 map frame using scripts/export_poses.py.
+# Ambiguity groups: 3 meeting rooms, 2 printer rooms, 2 restrooms, 2 labs (different landmarks).
+frame_id: map
+places:
+  # ---------------- floor 1 ----------------
+  - {id: meeting_room_a, name: Meeting Room A, aliases: [meeting room a, conference room a, room 101, boardroom], type: meeting_room, floor: "1", area: west, landmark: reception, pose: {x: 2.0, y: 10.0, yaw: 0.0}}
+  - {id: meeting_room_b, name: Meeting Room B, aliases: [meeting room b, conference room b, room 108], type: meeting_room, floor: "1", area: east, landmark: elevator, pose: {x: 24.0, y: 10.0, yaw: 3.14}}
+  - {id: printer_room_1, name: Printer Room 1F, aliases: [print room downstairs, copy room 1, room 104], type: printer_room, floor: "1", area: north, landmark: stairs, pose: {x: 14.0, y: 14.0, yaw: 1.57}}
+  - {id: restroom_1, name: Restroom 1F, aliases: [ground floor toilets, room 109], type: restroom, floor: "1", area: east, landmark: elevator, pose: {x: 26.0, y: 6.0, yaw: 3.14}}
+  - {id: reception_desk, name: Reception, aliases: [reception desk, front desk, welcome desk, room 111], type: reception, floor: "1", area: south, landmark: entrance, pose: {x: 14.0, y: 1.5, yaw: -1.57}}
+  - {id: main_entrance, name: Main Entrance, aliases: [front door, main door, building entrance, way out, exit], type: entrance, floor: "1", area: south, landmark: reception, pose: {x: 15.0, y: 0.5, yaw: -1.57}}
+  - {id: cafeteria, name: Cafeteria, aliases: [canteen, dining hall, lunch room, room 102], type: cafeteria, floor: "1", area: west, landmark: kitchen, pose: {x: 4.0, y: 4.0, yaw: 0.0}}
+  - {id: server_room, name: Server Room, aliases: [data room, network room, room 105], type: server_room, floor: "1", area: north, landmark: stairs, pose: {x: 10.0, y: 14.0, yaw: 1.57}}
+  - {id: storage_room, name: Storage Room, aliases: [storeroom, supply room, stock room, room 110], type: storage, floor: "1", area: east, landmark: elevator, pose: {x: 27.0, y: 12.0, yaw: 0.0}}
+  - {id: mail_room, name: Mail Room, aliases: [post room, mailroom, parcel room, room 112], type: mail_room, floor: "1", area: south, landmark: reception, pose: {x: 11.0, y: 2.0, yaw: -1.57}}
+  - {id: first_aid_room, name: First Aid Room, aliases: [first aid, medical room, sick bay, infirmary, room 103], type: first_aid, floor: "1", area: west, landmark: entrance, pose: {x: 3.0, y: 1.5, yaw: 0.0}}
+  - {id: it_helpdesk, name: IT Helpdesk, aliases: [it support, tech support, helpdesk, it desk, room 106], type: helpdesk, floor: "1", area: north, landmark: elevator, pose: {x: 20.0, y: 14.0, yaw: 1.57}}
+  # ---------------- floor 2 ----------------
+  - {id: meeting_room_c, name: Meeting Room C, aliases: [meeting room c, conference room c, room 208], type: meeting_room, floor: "2", area: east, landmark: elevator, pose: {x: 24.0, y: 10.0, yaw: 3.14}}
+  - {id: printer_room_2, name: Printer Room 2F, aliases: [print room upstairs, copy room 2, room 202], type: printer_room, floor: "2", area: west, landmark: kitchen, pose: {x: 4.0, y: 8.0, yaw: 0.0}}
+  - {id: restroom_2, name: Restroom 2F, aliases: [upstairs toilets, room 209], type: restroom, floor: "2", area: east, landmark: stairs, pose: {x: 22.0, y: 3.0, yaw: -1.57}}
+  - {id: vision_lab, name: Vision Lab, aliases: [computer vision lab, camera lab, room 204], type: lab, floor: "2", area: north, landmark: stairs, pose: {x: 12.0, y: 14.0, yaw: 1.57}}
+  - {id: robotics_lab, name: Robotics Lab, aliases: [robot lab, robotics laboratory, room 207], type: lab, floor: "2", area: east, landmark: elevator, pose: {x: 26.0, y: 13.0, yaw: 0.0}}
+  - {id: library, name: Library, aliases: [reading room, book room, room 211], type: library, floor: "2", area: south, landmark: window, pose: {x: 14.0, y: 2.0, yaw: -1.57}}
+  - {id: director_office, name: Director's Office, aliases: [directors office, director office, boss office, head office, room 212], type: office, floor: "2", area: south, landmark: window, pose: {x: 18.0, y: 2.0, yaw: -1.57}}
+  - {id: staff_lounge, name: Staff Lounge, aliases: [lounge, break room, common room, room 201], type: lounge, floor: "2", area: west, landmark: kitchen, pose: {x: 2.0, y: 4.0, yaw: 0.0}}
+  - {id: hr_office, name: HR Office, aliases: [human resources, hr, personnel office, room 206], type: hr_office, floor: "2", area: north, landmark: elevator, pose: {x: 20.0, y: 14.0, yaw: 1.57}}
+  - {id: finance_office, name: Finance Office, aliases: [accounting, accounts office, finance, room 210], type: finance_office, floor: "2", area: south, landmark: stairs, pose: {x: 22.0, y: 1.5, yaw: -1.57}}
+  - {id: quiet_room, name: Quiet Room, aliases: [prayer room, meditation room, silent room, room 205], type: quiet_room, floor: "2", area: north, landmark: window, pose: {x: 6.0, y: 14.0, yaw: 1.57}}
+  - {id: phone_booth, name: Phone Booth, aliases: [call booth, phone room, call room, room 203], type: phone_booth, floor: "2", area: west, landmark: kitchen, pose: {x: 6.0, y: 10.0, yaw: 0.0}}
+
+# Generic type words: a place of a given type also matches these (used by the alias dictionary).
+type_aliases:
+  meeting_room: [meeting room, conference room, meeting space]
+  printer_room: [printer room, printer, print room, printing room, copy room, copier, photocopier]
+  restroom: [restroom, toilet, toilets, bathroom, washroom, loo, wc, mens room, ladies room]
+  lab: [lab, laboratory]
+
+# Attribute value aliases (phrases that mention an attribute value in a command or an answer).
+attribute_aliases:
+  floor:
+    "1": [first floor, ground floor, 1st floor, floor 1, floor one, level 1, downstairs, ground level]
+    "2": [second floor, 2nd floor, floor 2, floor two, level 2, upstairs, upper floor, top floor]
+  area:
+    west: [west wing, west side, west]
+    east: [east wing, east side, east]
+    north: [north wing, north side, north]
+    south: [south wing, south side, south]
+  landmark:
+    reception: [reception, front desk]
+    elevator: [elevator, elevators, lift, lifts]
+    stairs: [stairs, staircase, stairwell, stairway]
+    kitchen: [kitchen, kitchenette, pantry, coffee machine]
+    entrance: [entrance, main door, front door, lobby]
+    window: [window, windows]
+
+# Human-readable labels used in question templates.
+value_labels:
+  en:
+    floor: {"1": the first floor, "2": the second floor}
+    area: {west: the west wing, east: the east wing, north: the north wing, south: the south wing}
+    landmark: {reception: the reception, elevator: the elevator, stairs: the stairs, kitchen: the kitchen, entrance: the entrance, window: the windows}
+    type: {meeting_room: a meeting room, printer_room: a printer room, restroom: a restroom, lab: a lab, reception: the reception, entrance: the entrance, cafeteria: the cafeteria, server_room: the server room, storage: a storage room, mail_room: the mail room, first_aid: the first aid room, helpdesk: the IT helpdesk, library: the library, office: an office, lounge: the lounge, hr_office: the HR office, finance_office: the finance office, quiet_room: the quiet room, phone_booth: the phone booth}
+  vi:
+    floor: {"1": tầng 1, "2": tầng 2}
+    area: {west: cánh phía tây, east: cánh phía đông, north: cánh phía bắc, south: cánh phía nam}
+    landmark: {reception: quầy lễ tân, elevator: thang máy, stairs: cầu thang bộ, kitchen: bếp, entrance: lối vào, window: cửa sổ lớn}
+    type: {meeting_room: phòng họp, printer_room: phòng máy in, restroom: nhà vệ sinh, lab: phòng thí nghiệm, reception: lễ tân, entrance: lối vào chính, cafeteria: căng tin, server_room: phòng máy chủ, storage: kho, mail_room: phòng thư, first_aid: phòng y tế, helpdesk: hỗ trợ IT, library: thư viện, office: văn phòng, lounge: phòng nghỉ, hr_office: phòng nhân sự, finance_office: phòng tài chính, quiet_room: phòng yên tĩnh, phone_booth: buồng điện thoại}
