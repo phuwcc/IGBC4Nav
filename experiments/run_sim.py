@@ -1,8 +1,10 @@
-"""Run a fixed subset of TEST cases through condition C and send each resolved goal to Nav2 in the
-TurtleBot 4 SIMULATOR. Every row is labelled "simulation" (never a real-robot result).
+"""Run a fixed subset of TEST cases through condition E (cached LLM responses) and send each
+resolved goal to Nav2 in the TurtleBot 4 SIMULATOR. Every row is labelled
+"simulation" (never a real-robot result).
 
 Prerequisite (separate terminal):  scripts/sim_up.sh false     # simulator + Nav2 + AMCL
 Then:  source /opt/ros/humble/setup.bash && python -m experiments.run_sim
+Nav2 baseline (week 1 of the proposal: three fixed goals, no dialogue):  ... --baseline
 Dry run without ROS (fake executor):  python -m experiments.run_sim --dry-run
 
 Output: results/sim/runs_sim.csv (same trace columns as runs.csv + nav columns) and manifest.json.
@@ -21,16 +23,18 @@ import pandas as pd
 
 from clarify_nav.cases import load_cases
 from clarify_nav.config import load_config, resolve
-from clarify_nav.grounding import Grounder
+from clarify_nav.llm import LLMClient
 from clarify_nav.metrics import outcome
 from clarify_nav.nav_client import FakeExecutor, make_executor, yaw_to_quaternion
-from clarify_nav.policy import COND_C, run_dialogue
-from clarify_nav.runner import case_rng
+from clarify_nav.policy import condition_by_name
+from clarify_nav.runner import Grounders, case_rng, run_case
 from clarify_nav.semantic_map import load_map, load_pose_overlay
 from clarify_nav.user_sim import SimulatedUser
 from experiments.run_grid import git_commit, verify_frozen
 
-SUBSET = ("t01", "t04", "t08", "t13", "t17", "t20", "t31", "t33", "t36", "t41")
+# fixed before running: 6 ambiguous (one per place group + one cross-type), 3 clear, 1 no match
+SUBSET = ("t01", "t12", "t14", "t20", "t23", "t25", "t31", "t36", "t38", "t41")
+BASELINE = ("meeting_room_a", "library", "it_helpdesk")
 
 
 def gazebo_pose(world: str, model: str = "turtlebot4") -> tuple[float, float, float]:
@@ -132,13 +136,17 @@ def main() -> None:
     )
     ap.add_argument("--world", default="maze")
     ap.add_argument("--out", default="results/sim")
+    ap.add_argument("--condition", default=None, help="default: E, or C without LLM responses")
+    ap.add_argument("--repeats", type=int, default=1, help="run the case list this many times")
+    ap.add_argument("--baseline", action="store_true", help="three goals, no dialogue")
     ap.add_argument("--dry-run", action="store_true", help="fake executor, no ROS")
     args = ap.parse_args()
 
     fz = verify_frozen(resolve("data/frozen_params.yaml"), "test")
     cfg = load_config(frozen=True, executor_path=args.executor)
     smap = load_map(cfg.map_path).with_poses(load_pose_overlay(args.poses))
-    grounder = Grounder(smap, cfg.grounding)
+    grounders = Grounders(smap, cfg, LLMClient(cfg.llm, cache_only=True))
+    cond = condition_by_name(args.condition or ("E" if fz["llm_recorded"] else "C"))
     by_id = {c.id: c for c in load_cases("data/test.json")}
     cases = [by_id[i] for i in args.cases]
     notes: list[str] = []
@@ -149,20 +157,31 @@ def main() -> None:
         notes += prepare_sim(tuple(args.initial) if args.initial else None, args.world)
         executor = make_executor(cfg.executor)
         label = "simulation"
+    out = resolve(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    if args.baseline:
+        rows = []
+        for pid in BASELINE:
+            nav = executor.execute(pid, smap.get(pid).pose)
+            rows.append({"label": label, "goal_id": pid, **nav.__dict__})
+            print(f"[{label}] baseline {pid}: {nav.status} {nav.duration_s:.1f}s", flush=True)
+        executor.close()
+        stem = "baseline_dryrun" if args.dry_run else "baseline"
+        pd.DataFrame(rows).to_csv(out / f"{stem}.csv", index=False)
+        return
     rows = []
-    for k, case in enumerate(cases):
+    for k, case in [(k, c) for _ in range(args.repeats) for k, c in enumerate(cases)]:
         target = smap.get(case.target) if case.target else None
         user = SimulatedUser(
             target, args.eps_true, args.p_unknown, case_rng(args.seed, (0,), k), case.unknown_attrs
         )
         t0 = time.perf_counter()
-        res = run_dialogue(
-            grounder.ground(case.command), COND_C, cfg.policy, smap, user, cfg.attributes
-        )
+        res = run_case(case.command, cond, cfg, smap, grounders, user)
         dt = (time.perf_counter() - t0) * 1e3
         row = {
             "label": label,
-            "condition": "C",
+            "condition": cond.name,
+            "run": len(rows) // len(cases) + 1,
             "eps_true": args.eps_true,
             "p_unknown": args.p_unknown,
             "seed": args.seed,
@@ -196,8 +215,6 @@ def main() -> None:
         )
         rows.append(row)
     executor.close()
-    out = resolve(args.out)
-    out.mkdir(parents=True, exist_ok=True)
     stem = "runs_sim_dryrun" if args.dry_run else "runs_sim"
     df = pd.DataFrame(rows)
     df.to_csv(out / f"{stem}.csv", index=False)
@@ -216,6 +233,8 @@ def main() -> None:
         "cases": args.cases,
         "executor": cfg.executor.__dict__,
         "poses": args.poses,
+        "condition": cond.name,
+        "repeats": args.repeats,
         "frozen_policy": fz["policy"],
         "notes": notes,
         "git_commit": git_commit(),

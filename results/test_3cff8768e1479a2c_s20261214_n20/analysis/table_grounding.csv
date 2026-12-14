@@ -1,0 +1,2 @@
+source,target in candidates,candidates = annotation,no-match detected,label correct,first output valid,calls per command,TF-IDF fallback,LLM median ms
+tfidf,0.8500,0.6500,1.0000,,,,,

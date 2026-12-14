@@ -30,9 +30,13 @@ def fnv1a(s: str) -> int:
     return h
 
 
-def assignment(code: str, b_orders: list[str]) -> tuple[int, str]:
-    """(Latin-square group, B order) for a participant code."""
-    h = fnv1a(code.strip().lower())
+def assignment(code: str, b_orders: list[str], number: int | None = None) -> tuple[int, str]:
+    """(Latin-square group, B order).
+
+    With a participant ``number`` (link ``index.html?p=1``, ``?p=2``, ...) the groups are exactly
+    balanced over every 4 participants; without one they come from a hash of the code.
+    """
+    h = number - 1 if number else fnv1a(code.strip().lower())
     return h % 4, b_orders[(h >> 2) % len(b_orders)]
 
 

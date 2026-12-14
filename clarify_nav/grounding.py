@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from .config import GroundingParams
+from .config import GroundingParams, LLMGroundingParams
 from .semantic_map import SemanticMap
 
 #: Words that carry no place information in navigation commands.
@@ -23,7 +23,8 @@ FILLER: frozenset[str] = frozenset(
     would you u i we want wanna need needs like let lets let's s where is are it its of for my our
     your this that there here now right away quickly ok okay hey robot so just over towards toward
     into in at on find way some somewhere one place spot area which with by near next close
-    beside behind around up down do does am be gotta got gonna again kindly then and or""".split()
+    beside behind around up down do does am be gotta got gonna again kindly then and or
+    dua toi den hay di muon cho can gan o tai lam on""".split()
 )
 
 _RE_NONWORD = re.compile(r"[^a-z0-9]+")
@@ -31,7 +32,7 @@ _RE_NONWORD = re.compile(r"[^a-z0-9]+")
 
 def normalize(text: str) -> str:
     """Lower-case, strip accents and punctuation, collapse whitespace."""
-    t = unicodedata.normalize("NFKD", text)
+    t = unicodedata.normalize("NFKD", text.replace("đ", "d").replace("Đ", "D"))
     t = "".join(c for c in t if not unicodedata.combining(c)).lower()
     t = t.replace("'", "")
     t = _RE_NONWORD.sub(" ", t)
@@ -68,6 +69,8 @@ class GroundingResult:
         candidate_idx: indices of candidate places, sorted by score desc (ties: map order).
         candidate_ids: ids of candidate places (same order).
         mentions: attribute values mentioned in the command, e.g. ``{"landmark": ("elevator",)}``.
+        T: softmax temperature that belongs to the source of these scores.
+        info: provenance (source, LLM label, attempts, ...) for logging only.
     """
 
     status: str
@@ -75,6 +78,8 @@ class GroundingResult:
     candidate_idx: tuple[int, ...]
     candidate_ids: tuple[str, ...]
     mentions: dict[str, tuple[str, ...]]
+    T: float = 0.1
+    info: dict = field(default_factory=dict)
 
     @property
     def candidate_scores(self) -> np.ndarray:
@@ -85,6 +90,29 @@ class GroundingResult:
     def max_score(self) -> float:
         """Best score over all places."""
         return float(self.scores.max())
+
+
+def result_from_scores(
+    scores: np.ndarray,
+    smap: SemanticMap,
+    params: GroundingParams | LLMGroundingParams,
+    mentions: dict[str, tuple[str, ...]] | None = None,
+    info: dict | None = None,
+) -> GroundingResult:
+    """Candidate set from scores; the same rule for TF-IDF and LLM scores.
+
+    Candidates score at least ``min_match`` and lie within ``cand_margin`` of the best score.
+    """
+    mentions, info = mentions or {}, info or {}
+    order = sorted(range(len(scores)), key=lambda i: (-scores[i], i))
+    smax = float(scores[order[0]])
+    if smax < params.min_match:
+        return GroundingResult("no_match", scores, (), (), mentions, params.T, info)
+    # 1e-9: LLM scores are multiples of 0.1, so the bounds must not depend on float rounding
+    low = max(params.min_match, smax - params.cand_margin) - 1e-9
+    cands = [i for i in order if scores[i] >= low][: params.max_candidates]
+    ids = tuple(smap.ids[i] for i in cands)
+    return GroundingResult("ok", scores, tuple(cands), ids, mentions, params.T, info)
 
 
 class Grounder:
@@ -182,12 +210,4 @@ class Grounder:
         for attr, values in mentions.items():
             has = np.array([pl.attr(attr) in values for pl in self.smap.places], dtype=float)
             scores = scores + p.attr_bonus * has
-        order = sorted(range(len(scores)), key=lambda i: (-scores[i], i))
-        smax = float(scores[order[0]])
-        if smax < p.min_match:
-            return GroundingResult("no_match", scores, (), (), mentions)
-        cands = [i for i in order if scores[i] >= max(p.min_match, smax - p.cand_margin)]
-        cands = cands[: p.max_candidates]
-        return GroundingResult(
-            "ok", scores, tuple(cands), tuple(self.smap.ids[i] for i in cands), mentions
-        )
+        return result_from_scores(scores, self.smap, p, mentions, {"source": "tfidf"})

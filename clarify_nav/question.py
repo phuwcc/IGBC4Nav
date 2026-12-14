@@ -13,13 +13,11 @@ from .semantic_map import Place, SemanticMap
 TEMPLATES: dict[str, dict[str, str]] = {
     "en": {
         "type": "What kind of place do you mean: {opts}?",
-        "floor": "Which floor is it on: {opts}?",
         "area": "Which part of the building is it in: {opts}?",
         "landmark": "What is it near: {opts}?",
     },
     "vi": {
         "type": "Bạn muốn đến loại địa điểm nào: {opts}?",
-        "floor": "Địa điểm đó ở tầng nào: {opts}?",
         "area": "Địa điểm đó ở khu vực nào: {opts}?",
         "landmark": "Địa điểm đó ở gần đâu: {opts}?",
     },

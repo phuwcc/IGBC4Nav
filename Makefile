@@ -1,12 +1,20 @@
 # Usage: conda activate hri && make reproduce   (or: make reproduce PY=~/miniconda3/envs/hri/bin/python)
 PY ?= python
 WORKERS ?= 8
-RUN = $(shell $(PY) -c "import yaml,json;from clarify_nav.config import load_config,config_hash;from dataclasses import replace;fz=yaml.safe_load(open('data/frozen_params.yaml'));c=load_config();c=replace(c,policy=replace(c.policy,**fz['policy']));e=yaml.safe_load(open('config/experiment.yaml'));print(f\"test_{config_hash(c)}_s{e['base_seed']}_n{e['n_seeds']}\")" 2>/dev/null)
+RUN = $(shell $(PY) -m experiments.run_grid --split test --print-run-id 2>/dev/null)
 
-.PHONY: reproduce validate calibrate grid analyze sensitivity tables test lint demo study sim clean-scratch
+.PHONY: reproduce llm-dev llm-test validate calibrate grid analyze sensitivity tables test lint demo study sim clean-scratch
 
 reproduce: validate calibrate grid analyze sensitivity tables
 	@echo "reproduced: results/$(RUN)"
+
+# Recording LLM responses (only for a new model, prompt, map or case file; the recorded ones are in
+# data/llm_cache/). Order: make llm-dev calibrate llm-test grid analyze sensitivity tables
+llm-dev:              ## needs the LLM server: scripts/llm_local.sh
+	$(PY) -m experiments.fill_llm_cache --split dev
+
+llm-test:             ## only after calibrate has frozen the parameters and prompts
+	$(PY) -m experiments.fill_llm_cache --split test
 
 validate:
 	$(PY) experiments/validate_cases.py
@@ -37,7 +45,7 @@ demo:
 	PY=$(PY) scripts/demo.sh
 
 study:
-	$(PY) study/build_study.py
+	$(PY) -m study.build_study
 	$(PY) -m study.make_synthetic_codes
 	$(PY) -m study.analyze_study study/example_synthetic_codes.csv
 

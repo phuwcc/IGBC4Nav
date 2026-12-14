@@ -12,7 +12,7 @@
       consent: [
         "Bạn được mời tham gia một khảo sát ngắn (khoảng 10–15 phút) cho bài tập lớn môn Tương tác Người–Robot.",
         "Bạn sẽ đóng vai người yêu cầu một robot dẫn đường đến một địa điểm trong toà nhà và trả lời các câu hỏi làm rõ của robot.",
-        "Không thu thập tên, email hay thông tin nhận dạng. Bạn tự đặt một mã tham gia bất kỳ (ví dụ: con-meo-42).",
+        "Không thu thập tên, email hay thông tin nhận dạng. Câu lệnh bạn gõ và các lựa chọn của bạn được lưu lại. Bạn tự đặt một mã tham gia bất kỳ (ví dụ: con-meo-42).",
         "Bạn có thể dừng bất cứ lúc nào; khi đó dữ liệu sẽ không được gửi.",
         "Dữ liệu chỉ dùng cho mục đích học tập và được báo cáo dưới dạng tổng hợp."
       ],
@@ -20,13 +20,15 @@
       start: "Bắt đầu", instrTitle: "Hướng dẫn",
       instr: [
         "Bạn sẽ gặp 2 robot, mỗi robot 6 tình huống.",
-        "Mỗi tình huống: sơ đồ tầng tô màu đích đến bí mật của bạn và câu lệnh bạn nói với robot (bằng tiếng Anh).",
-        "Robot có thể hỏi lại. Hãy trả lời bằng các nút theo đích đến của bạn. Nếu không chắc, chọn “Tôi không biết”.",
+        "Mỗi tình huống: sơ đồ tầng tô màu đích đến bí mật của bạn. Hãy gõ một câu yêu cầu robot đưa bạn đến đó, như cách bạn nói thường ngày (tiếng Anh, hoặc tiếng Việt nếu quen hơn).",
+        "Hãy chỉ nói loại địa điểm (ví dụ “meeting room”), coi như bạn không biết tên chính thức của phòng.",
+        "Robot có thể hỏi lại. Hãy xem sơ đồ và trả lời bằng các nút theo đích đến của bạn. Nếu không chắc, chọn “Tôi không biết”.",
         "Cuối mỗi tình huống, cho biết robot có chọn đúng nơi bạn muốn không.",
         "Sau mỗi robot có 3 câu hỏi đánh giá ngắn; cuối cùng chọn robot bạn thích hơn."
       ],
       cont: "Tiếp tục", robot: "Robot", situation: "Tình huống",
-      yourTarget: "Đích đến bí mật của bạn:", floor: "Tầng", youSay: "Bạn nói với robot:",
+      yourTarget: "Đích đến bí mật của bạn:", youSay: "Yêu cầu của bạn với robot:",
+      retype: "Tôi chưa hiểu bạn muốn đến loại địa điểm nào. Bạn thử nói rõ loại địa điểm nhé.", suggest: "Gợi ý: ",
       send: "Gửi lệnh", dontKnow: "Tôi không biết",
       goingTo: "Tôi sẽ đưa bạn đến: ", correctQ: "Đây có phải nơi bạn muốn đến không?",
       yes: "Đúng", no: "Không đúng",
@@ -50,7 +52,7 @@
       consent: [
         "You are invited to a short study (about 10–15 minutes) for a Human–Robot Interaction course project.",
         "You will play a person asking a robot to guide you to a place in a building and answer the robot's clarifying questions.",
-        "No names, emails or identifying data are collected. You choose any participant code (e.g. blue-cat-42).",
+        "No names, emails or identifying data are collected. The requests you type and your choices are recorded. You choose any participant code (e.g. blue-cat-42).",
         "You may stop at any time; your data is then not submitted.",
         "Data are used for coursework only and reported in aggregate."
       ],
@@ -58,13 +60,15 @@
       start: "Start", instrTitle: "Instructions",
       instr: [
         "You will meet 2 robots, 6 situations each.",
-        "In each situation, the floor map highlights your secret destination and shows the command you say to the robot.",
-        "The robot may ask questions. Answer with the buttons according to your destination. If unsure, choose “I don't know”.",
+        "In each situation, the floor map highlights your secret destination. Type a request for the robot to take you there, the way you would normally say it.",
+        "Only say what kind of place it is (e.g. “meeting room”), as if you did not know the room's official name.",
+        "The robot may ask questions. Look at the map and answer with the buttons according to your destination. If unsure, choose “I don't know”.",
         "At the end of each situation, tell us whether the robot chose the place you wanted.",
         "After each robot there are 3 short rating questions; at the end, choose the robot you preferred."
       ],
       cont: "Continue", robot: "Robot", situation: "Situation",
-      yourTarget: "Your secret destination:", floor: "Floor", youSay: "You say to the robot:",
+      yourTarget: "Your secret destination:", youSay: "Your request to the robot:",
+      retype: "I did not understand what kind of place you mean. Please name the kind of place.", suggest: "Hint: ",
       send: "Send command", dontKnow: "I don't know",
       goingTo: "I will take you to: ", correctQ: "Is this the place you wanted?",
       yes: "Yes", no: "No",
@@ -122,67 +126,79 @@
   var GROUPS = [[["B", "S1"], ["C", "S2"]], [["C", "S1"], ["B", "S2"]],
                 [["B", "S2"], ["C", "S1"]], [["C", "S2"], ["B", "S1"]]];
 
+  // Links index.html?p=1, ?p=2, ... balance the four groups exactly; otherwise hash the code.
+  var number = parseInt((/[?&]p=(\d+)/.exec(window.location.search) || [])[1], 10) || null;
   function setup(code) {
-    var h = fnv1a(code.trim().toLowerCase());
+    var h = number ? number - 1 : fnv1a(code.trim().toLowerCase());
     var g = h % 4;
     var bOrder = S.b_orders[(h >>> 2) % S.b_orders.length];
     var blocks = GROUPS[g].map(function (cs, k) {
       var ids = S.sets[cs[1]];
       return { pos: k + 1, cond: cs[0], set: cs[1], b_order: cs[0] === "B" ? bOrder : null,
-               order: shuffle(ids, mulberry32(h ^ (k + 1))), situations: [], likert: {} };
+               order: shuffle(ids, mulberry32(fnv1a(code + "#" + k))), situations: [], likert: {} };
     });
-    R = { v: 1, synthetic: false, code: code.trim(), group: g, b_order: bOrder,
+    R = { v: 2, synthetic: false, code: code.trim(), number: number, group: g, b_order: bOrder,
           lang_start: lang, started: new Date().toISOString(), blocks: blocks,
           preference: null, comment: "" };
   }
   function sitById(id) { return S.situations.filter(function (s) { return s.id === id; })[0]; }
 
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  // One floor. Rooms are grouped by wing and, inside a wing, by the landmark they are next to; the
+  // landmark is drawn as a bar along its rooms, so both kinds of question can be answered from it.
   function floorMap(targetId) {
-    var wrap = el("div", { class: "map" });
-    ["1", "2"].forEach(function (f) {
-      var ns = "http://www.w3.org/2000/svg";
-      var svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "-1 -1.5 31 18");
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", t("floor") + " " + f);
-      var lbl = document.createElementNS(ns, "text");
-      lbl.setAttribute("x", "0"); lbl.setAttribute("y", "-0.4"); lbl.setAttribute("class", "floorlabel");
-      lbl.setAttribute("font-size", "0.9");
-      lbl.textContent = t("floor") + " " + f;
-      svg.appendChild(lbl);
-      // Schematic layout by wing (area): north row on top, south row at the bottom, west and
-      // east columns at the sides; the same wings the robot asks about.
-      var onFloor = S.places.filter(function (p) { return p.floor === f; });
-      var byArea = {};
-      onFloor.forEach(function (p) { (byArea[p.area] = byArea[p.area] || []).push(p); });
-      var W = 4.6, H = 1.6;
-      onFloor.forEach(function (p) {
-        var grp = byArea[p.area], k = grp.indexOf(p), n = grp.length, x, y;
-        if (p.area === "north") { x = 5.5 + k * (19 / n); y = 0.5; }
-        else if (p.area === "south") { x = 5.5 + k * (19 / n); y = 13.5; }
-        else if (p.area === "west") { x = 0; y = 3.5 + k * (8.5 / n); }
-        else { x = 29 - W; y = 3.5 + k * (8.5 / n); }
-        var r = document.createElementNS(ns, "rect");
-        r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", W);
-        r.setAttribute("height", H); r.setAttribute("rx", 0.2);
-        r.setAttribute("class", "room" + (p.id === targetId ? " target" : ""));
-        svg.appendChild(r);
-        var tx = document.createElementNS(ns, "text");
-        tx.setAttribute("x", x + 0.2); tx.setAttribute("y", y + 1.0);
-        tx.setAttribute("font-size", "0.52");
-        tx.textContent = p.name.length > 17 ? p.name.slice(0, 16) + "…" : p.name;
-        svg.appendChild(tx);
+    var W = 3.7, H = 2.0, GAP = 0.15, BAR = 0.95;
+    var svg = svgEl("svg", { viewBox: "0 0 42 19.5", role: "img", "aria-label": t("mapNote") });
+    var order = ["reception", "entrance", "elevator", "stairs", "kitchen", "window"];
+    function label(kind, v) { return S.labels[lang][kind][v].replace(/^(the|a|an) /, ""); }
+    function room(p, x, y) {
+      svg.appendChild(svgEl("rect", { x: x, y: y, width: W, height: H, rx: 0.2,
+        "class": "room" + (p.id === targetId ? " target" : "") }));
+      var i = p.name.lastIndexOf(" "), two = p.name.length > 11 && i > 0;
+      (two ? [p.name.slice(0, i), p.name.slice(i + 1)] : [p.name]).forEach(function (line, k) {
+        svg.appendChild(svgEl("text", { x: x + W / 2, y: y + (two ? 0.85 + k * 0.7 : 1.2),
+          "text-anchor": "middle", "font-size": 0.49, "class": p.id === targetId ? "onTarget" : "" }, line));
       });
-      [["N", 14.5, 3.0], ["S", 14.5, 12.8], ["W", 6.0, 8.2], ["E", 22.5, 8.2]].forEach(function (c) {
-        var ct = document.createElementNS(ns, "text");
-        ct.setAttribute("x", c[1]); ct.setAttribute("y", c[2]); ct.setAttribute("font-size", "0.9");
-        ct.setAttribute("class", "floorlabel");
-        ct.textContent = c[0];
-        svg.appendChild(ct);
+    }
+    ["north", "south", "west", "east"].forEach(function (area) {
+      var row = area === "north" || area === "south";
+      var ps = S.places.filter(function (p) { return p.area === area; });
+      ps.sort(function (a, b) { return order.indexOf(a.landmark) - order.indexOf(b.landmark); });
+      var step = row ? W + GAP : H + GAP;
+      var start = (row ? 21 : 9.75) - (ps.length * step) / 2;
+      ps.forEach(function (p, k) {
+        if (row) room(p, start + k * step, area === "north" ? 0.1 : 19.4 - H);
+        else room(p, area === "west" ? 0.1 : 41.9 - W, start + k * step);
+        var first = k === 0 || ps[k - 1].landmark !== p.landmark;
+        if (!first) return;
+        var n = ps.filter(function (o) { return o.landmark === p.landmark; }).length;
+        var len = n * step - GAP, at = start + k * step, box, tx, ty;
+        if (row) {
+          box = { x: at, y: area === "north" ? H + 0.25 : 19.25 - H - BAR, width: len, height: BAR };
+        } else {
+          box = { x: area === "west" ? W + 0.25 : 41.75 - W - 3.6, y: at, width: 3.6, height: len };
+        }
+        tx = box.x + box.width / 2; ty = box.y + box.height / 2 + 0.2;
+        box["class"] = "landmark"; box.rx = 0.2;
+        svg.appendChild(svgEl("rect", box));
+        svg.appendChild(svgEl("text", { x: tx, y: ty, "text-anchor": "middle", "font-size": 0.47,
+          "class": "lm" }, label("landmark", p.landmark)));
       });
-      wrap.appendChild(svg);
+      var at = { north: [21, 4.6], south: [21, 15.4], west: [11.4, 9.9], east: [30.6, 9.9] }[area];
+      svg.appendChild(svgEl("text", { x: at[0], y: at[1], "text-anchor": "middle", "font-size": 0.8,
+        "class": "wing" }, label("area", area)));
     });
-    return el("div", {}, [wrap, el("div", { class: "muted", text: t("mapNote") })]);
+    return el("div", {}, [el("div", { class: "map" }, [svg]), el("div", { class: "muted", text: t("mapNote") })]);
+  }
+  // Same normalisation as clarify_nav.grounding.normalize.
+  function norm(s) {
+    return (" " + s.replace(/[đĐ]/g, "d").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, " ") + " ").replace(/ +/g, " ");
   }
 
   // ------------------------------------------------------------------ screens
@@ -217,7 +233,6 @@
     var t0 = null;
     var chat = el("div", { class: "chat" });
     var actions = el("div", { class: "row" });
-    var floorOf = S.places.filter(function (p) { return p.id === s.target; })[0].floor;
     function say(who, text) { chat.appendChild(el("div", { class: "bubble " + who, text: text })); }
     function step(node) {
       actions.innerHTML = "";
@@ -256,15 +271,32 @@
       if (state.sit >= blk.order.length) { state.sit = 0; state.screen = "likert"; }
       render();
     }
-    var send = el("button", { type: "button", text: t("send"), on: { click: function () {
-      send.setAttribute("disabled", "disabled"); t0 = performance.now();
-      say("user", s.command); step(tree); } } });
+    var box = el("input", { type: "text", id: "cmd", autocomplete: "off", maxlength: "200", "aria-label": t("youSay") });
+    var send = el("button", { type: "button", text: t("send") });
+    rec.typed = ""; rec.typed_tries = 0;
+    function submit() {
+      var text = box.value.trim();
+      if (!text) return;
+      rec.typed_tries += 1;
+      rec.typed = rec.typed ? rec.typed + " || " + text : text;
+      say("user", text);
+      var n = norm(text);
+      if (!s.keywords.some(function (k) { return n.indexOf(" " + k + " ") >= 0 || n.indexOf(" " + k + "s ") >= 0; })) {
+        say("robot", t("retype") + (rec.typed_tries > 1 ? " " + t("suggest") + "“" + s.command + "”." : ""));
+        box.value = ""; box.focus();
+        return;
+      }
+      send.setAttribute("disabled", "disabled"); box.setAttribute("disabled", "disabled");
+      t0 = performance.now();
+      step(tree);
+    }
+    send.addEventListener("click", submit);
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
     return el("div", { class: "card" }, [
       el("div", { class: "progress", text: t("robot") + " " + blk.pos + " · " + t("situation") + " " + (state.sit + 1) + "/" + blk.order.length }),
-      el("p", { class: "target-line" }, [document.createTextNode(t("yourTarget") + " "), el("strong", { text: s["target_" + lang] + " – " + t("floor") + " " + floorOf })]),
+      el("p", { class: "target-line" }, [document.createTextNode(t("yourTarget") + " "), el("strong", { text: s["target_" + lang] })]),
       floorMap(s.target),
-      el("p", {}, [document.createTextNode(t("youSay") + " "), el("span", { class: "cmd", text: "“" + s.command + "”" })]),
-      send, chat, actions]);
+      el("label", { for: "cmd", text: t("youSay") }), el("div", { class: "row" }, [box, send]), chat, actions]);
   }
   function likert() {
     var blk = R.blocks[state.block];

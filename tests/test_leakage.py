@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_MODULES = ["grounding", "policy", "belief", "question", "semantic_map", "config"]
+MODEL_MODULES += ["llm", "llm_grounding", "llm_direct"]
 FORBIDDEN = re.compile(r"test\.json|test\.sha256|eps_true|p_unknown|\.target\b|experiment\.yaml")
 
 

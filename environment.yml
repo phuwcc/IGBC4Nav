@@ -10,5 +10,6 @@ dependencies:
       - pandas
       - pyyaml
       - matplotlib
+      - requests
       - pytest
       - ruff

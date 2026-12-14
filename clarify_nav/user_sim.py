@@ -20,7 +20,9 @@ class SimulatedUser:
     ``u_unknown`` (answer "I don't know" with prob ``p_unknown``), ``u_err`` (wrong answer with
     prob ``eps_true``) and ``u_pick`` (which wrong option, uniform).
     If the target is ``None`` (no-match command), the attribute is listed in ``unknown_attrs``,
-    or the true value is not among the options, the user answers "I don't know".
+    or the true value is not among the options, the user answers "I don't know". A question about
+    the official room name (only the LLM of condition F asks one) is unknown unless
+    ``knows_name``: a user who knew the name would have said it.
     """
 
     def __init__(
@@ -30,6 +32,7 @@ class SimulatedUser:
         p_unknown: float,
         rng: np.random.Generator,
         unknown_attrs: Collection[str] = (),
+        knows_name: bool = False,
     ) -> None:
         if not 0 <= eps_true <= 1 or not 0 <= p_unknown <= 1:
             raise ValueError("probabilities must be in [0, 1]")
@@ -37,7 +40,7 @@ class SimulatedUser:
         self._eps = eps_true
         self._p_unknown = p_unknown
         self._rng = rng
-        self._unknown_attrs = frozenset(unknown_attrs)
+        self._unknown_attrs = frozenset(unknown_attrs) | (frozenset() if knows_name else {"name"})
 
     def __call__(self, q: Question) -> str | None:
         """Answer ``q`` with an option value or ``None`` ("I don't know")."""

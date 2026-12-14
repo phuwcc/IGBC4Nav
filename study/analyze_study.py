@@ -63,6 +63,7 @@ def tidy(records: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
                         "id": s["id"],
                         "turns": s["turns"],
                         "time_s": s["time_ms"] / 1000,
+                        "typed": s.get("typed", ""),
                         "correct": bool(s.get("correct")),
                         "confirmed": bool(s.get("confirm")),
                         "n_answers": len(s["answers"]),
@@ -111,6 +112,8 @@ def main() -> None:
     sit.to_csv(out / "per_situation.csv", index=False)
     groups = sit.drop_duplicates("code").group.value_counts().sort_index().to_dict()
     lines.append(f"groups (Latin square): {groups}")
+    if len(set(groups.values())) > 1 or len(groups) < 4:
+        lines.append("WARNING: the four Latin-square groups are not balanced.")
     lines.append(
         "CI: 95% percentile bootstrap over participants, 10,000 resamples; test: Wilcoxon "
         "signed-rank, two-sided, paired by participant, zero differences dropped."

@@ -1,33 +1,39 @@
 """Precompute B and C decision trees for the online study (same code as the experiments).
 
-Situations: 12 DEV ambiguous cases (never test cases) whose grounding keeps >= 2 candidates
-including the target, ranked by how many of the 24 fixed orders give a tree different from C
-(situations where every order asks exactly what C asks offer no contrast); ties by case id.
-This selection rule is reported in the study write-up. The 12 are split into two sets of 6
-balanced by ambiguity group (alternating assignment after sorting by group).
-B: by default every participant gets ONE fixed attribute order drawn from the 24 permutations
-by their participant code (B represents "a fixed order", like B-mean offline); trees for all 24
-orders are precomputed. ``--b-order B:...`` pins a single order (e.g. the dev-selected one).
-Both conditions use the frozen (dev-tuned) parameters.
+A situation is a secret target inside a group of places of one type. The participant types a
+command in their own words; the page checks that it names the type (keyword list) and then follows
+the tree computed here for the plain type name (e.g. "meeting room"). The typed text is recorded.
+Both conditions therefore start from the same TF-IDF belief and differ only in question selection.
+
+12 targets in two sets of 6 that are matched by group (two meeting rooms, one restroom, one lab, one
+office, one printer room each), so the sets are equivalent. B: each participant gets ONE of the 6
+fixed attribute orders ("a fixed order", like B-mean offline). Frozen parameters for B and C.
 
 Writes study/web/data.js (window.STUDY = {...}) and study/situations.json.
 """
 
 from __future__ import annotations
 
+import itertools
 import json
 from pathlib import Path
 
-from clarify_nav.cases import load_cases
+import yaml
+
 from clarify_nav.config import load_config
-from clarify_nav.grounding import Grounder, GroundingResult
-from clarify_nav.policy import COND_C, Condition, condition_b, condition_by_name, run_dialogue
+from clarify_nav.grounding import Grounder, GroundingResult, normalize
+from clarify_nav.policy import COND_C, Condition, condition_b, run_dialogue
+from clarify_nav.question import make_question
 from clarify_nav.semantic_map import SemanticMap, load_map
 from clarify_nav.user_sim import ScriptedUser
 
 HERE = Path(__file__).resolve().parent
 UNKNOWN_KEY = "__unknown__"
-N_SITUATIONS = 12
+SETS = {
+    "S1": ("meeting_room_a", "meeting_room_d", "restroom_1", "vision_lab", "hr_office"),
+    "S2": ("meeting_room_b", "meeting_room_c", "restroom_3", "electronics_lab", "finance_office"),
+}
+SETS = {"S1": (*SETS["S1"], "printer_room_1"), "S2": (*SETS["S2"], "printer_room_2")}
 
 
 def explore(g: GroundingResult, cond: Condition, cfg, smap: SemanticMap, prefix=()) -> dict:
@@ -37,9 +43,7 @@ def explore(g: GroundingResult, cond: Condition, cfg, smap: SemanticMap, prefix=
         res = run_dialogue(g, cond, cfg.policy, smap, user, cfg.attributes)
     except IndexError:
         q = user.asked[-1]
-        q_vi = __import__("clarify_nav.question", fromlist=["make_question"]).make_question(
-            q.attr, q.options, smap, "vi"
-        )
+        q_vi = make_question(q.attr, q.options, smap, "vi")
         children = {o: explore(g, cond, cfg, smap, (*prefix, o)) for o in q.options}
         children[UNKNOWN_KEY] = explore(g, cond, cfg, smap, (*prefix, None))
         return {
@@ -64,100 +68,64 @@ def explore(g: GroundingResult, cond: Condition, cfg, smap: SemanticMap, prefix=
     return {"type": res.status}
 
 
-def group_of(case) -> str:
-    return case.target.split("_")[0] if case.target else "none"
-
-
 def main() -> None:
-    import argparse
-    import itertools
-
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument(
-        "--b-order", default=None, help="pin one B order, e.g. B:floor-type-area-landmark"
-    )
-    args = ap.parse_args()
     cfg = load_config(frozen=True)
-    fz = __import__("yaml").safe_load((HERE.parent / "data/frozen_params.yaml").read_text())
-    orders = (
-        [condition_by_name(args.b_order)]
-        if args.b_order
-        else [condition_b(o) for o in itertools.permutations(cfg.attributes)]
-    )
+    fz = yaml.safe_load((HERE.parent / "data/frozen_params.yaml").read_text())
+    orders = [condition_b(o) for o in itertools.permutations(cfg.attributes)]
     smap = load_map(cfg.map_path)
     grounder = Grounder(smap, cfg.grounding)
-    pool = []
-    for c in load_cases("data/dev.json"):
-        if c.type != "ambiguous":
-            continue
-        g = grounder.ground(c.command)
-        if g.status != "ok" or len(g.candidate_ids) < 2 or c.target not in g.candidate_ids:
-            continue
-        tc = explore(g, COND_C, cfg, smap)
-        tb = {b.name: explore(g, b, cfg, smap) for b in orders}
-        pool.append((sum(t != tc for t in tb.values()), c, tb, tc))
-    pool.sort(key=lambda t: (-t[0], t[1].id))  # most contrast first, then by id
-    chosen = sorted(pool[:N_SITUATIONS], key=lambda t: (group_of(t[1]), t[1].id))
-    sets = {"S1": [], "S2": []}
-    for k, (_, c, _tb, _tc) in enumerate(chosen):
-        sets["S1" if k % 2 == 0 else "S2"].append(c.id)
     situations = []
-    for differ, c, tb, tc in chosen:
-        t = smap.get(c.target)
-        situations.append(
-            {
-                "id": c.id,
-                "set": "S1" if c.id in sets["S1"] else "S2",
-                "command": c.command,
-                "target": c.target,
-                "target_en": t.name,
-                "target_vi": smap.label("type", t.type, "vi") + f" ({t.name})",
-                "target_attrs": {a: t.attr(a) for a in cfg.attributes},
-                "n_orders_differ": differ,
-                "trees": {"B": tb, "C": tc},
-            }
-        )
+    for set_name, targets in SETS.items():
+        for target in targets:
+            t = smap.get(target)
+            words = smap.type_aliases[t.type]
+            command = words[0]
+            g = grounder.ground(command)
+            assert {smap.get(i).type for i in g.candidate_ids} == {t.type}, (command, g)
+            assert target in g.candidate_ids
+            tc = explore(g, COND_C, cfg, smap)
+            tb = {b.name: explore(g, b, cfg, smap) for b in orders}
+            situations.append(
+                {
+                    "id": target,
+                    "set": set_name,
+                    "command": command,
+                    "keywords": sorted({normalize(w) for w in words}),
+                    "target": target,
+                    "target_en": t.name,
+                    "target_vi": smap.label("type", t.type, "vi") + f" ({t.name})",
+                    "target_attrs": {a: t.attr(a) for a in cfg.attributes},
+                    "n_orders_differ": sum(x != tc for x in tb.values()),
+                    "trees": {"B": tb, "C": tc},
+                }
+            )
     places = [
-        {
-            "id": p.id,
-            "name": p.name,
-            "floor": p.floor,
-            "area": p.area,
-            "landmark": p.landmark,
-            "type": p.type,
-        }
+        {"id": p.id, "name": p.name, "area": p.area, "landmark": p.landmark, "type": p.type}
         for p in smap.places
     ]
     data = {
-        "version": 1,
+        "version": 2,
         "b_orders": [b.name for b in orders],
-        "b_dev_order": fz["b_dev_order"],
-        "params": fz["policy"],
-        "sets": sets,
+        "params": {"grounding": fz["grounding"], "policy": fz["policy"]},
+        "sets": {k: list(v) for k, v in SETS.items()},
         "situations": situations,
         "places": places,
-        "map_note": "Floor map is a PLACEHOLDER drawn from placeholder poses.",
+        "labels": {
+            k: {a: v[a] for a in ("area", "landmark")} for k, v in smap.value_labels.items()
+        },
     }
     (HERE / "web" / "data.js").write_text(
         "// generated by study/build_study.py - do not edit\nwindow.STUDY = "
         + json.dumps(data, ensure_ascii=False, indent=1)
         + ";\n"
     )
+    keys = ("id", "set", "command", "n_orders_differ")
     (HERE / "situations.json").write_text(
-        json.dumps(
-            [
-                {k: s[k] for k in ("id", "set", "command", "target", "n_orders_differ")}
-                for s in situations
-            ],
-            indent=1,
-        )
-        + "\n"
+        json.dumps([{k: s[k] for k in keys} for s in situations], indent=1) + "\n"
     )
-    diffs = [s["n_orders_differ"] for s in situations]
-    print(
-        f"{len(situations)} situations; #orders (of {len(orders)}) whose tree differs from C "
-        f"per situation: {diffs}; pool size {len(pool)}; sets {sets}"
-    )
+    print(f"{len(situations)} situations, {len(orders)} fixed orders; orders whose tree differs:")
+    for s in situations:
+        print(f"  {s['set']} {s['id']:16s} {s['n_orders_differ']}")
 
 
 if __name__ == "__main__":

@@ -35,6 +35,14 @@ def test_unknown_cases(smap):
     assert SimulatedUser(smap.get("library"), 0, 0, rng)(q()) is None  # value not offered
 
 
+def test_room_name_known_only_if_stated(smap):
+    rng = np.random.default_rng(0)
+    nq = q("name", ("Meeting Room A", "Meeting Room B"))
+    t = smap.get("meeting_room_a")
+    assert SimulatedUser(t, 0, 0, rng)(nq) is None
+    assert SimulatedUser(t, 0, 0, rng, knows_name=True)(nq) == "Meeting Room A"
+
+
 def test_deterministic(smap):
     a = SimulatedUser(smap.get("meeting_room_a"), 0.3, 0.2, np.random.default_rng(7))
     b = SimulatedUser(smap.get("meeting_room_a"), 0.3, 0.2, np.random.default_rng(7))

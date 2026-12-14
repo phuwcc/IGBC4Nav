@@ -3,10 +3,11 @@ name = "clarify_nav"
 version = "0.1.0"
 description = "Clarifying navigation intent on TurtleBot 4 (HRI course project)"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "scikit-learn", "pandas", "pyyaml", "matplotlib"]
+dependencies = ["numpy<2", "scipy", "scikit-learn", "pandas", "pyyaml", "matplotlib", "requests"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+anthropic = ["anthropic"]
 
 [build-system]
 requires = ["setuptools>=61"]
