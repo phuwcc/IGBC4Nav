@@ -31,7 +31,7 @@ def test_ig_matches_brute_force(smap):
     ]
     for _ in range(50):
         p = rng.dirichlet(np.ones(4))
-        for attr in ("floor", "area", "landmark", "type"):
+        for attr in ("area", "landmark", "type"):
             opts = answer_domain(attr, places)
             for eps in (0.01, 0.1, 0.3):
                 L = likelihood_matrix(attr, places, opts, eps)
@@ -45,9 +45,9 @@ def test_proposal_worked_example(smap):
     from clarify_nav.semantic_map import Place, Pose2D
 
     pose = Pose2D(0, 0, 0)
-    a = Place("a", "A", (), "meeting_room", "1", "z1", "reception", pose)
-    b = Place("b", "B", (), "meeting_room", "1", "z1", "elevator", pose)
-    c = Place("c", "C", (), "meeting_room", "1", "z2", "elevator", pose)
+    a = Place("a", "A", (), "meeting_room", "z1", "reception", pose)
+    b = Place("b", "B", (), "meeting_room", "z1", "elevator", pose)
+    c = Place("c", "C", (), "meeting_room", "z2", "elevator", pose)
     p = np.array([0.45, 0.40, 0.15])
     pl = [a, b, c]
     ig_area = expected_information_gain(p, likelihood_matrix("area", pl, ("z1", "z2"), 1e-9))
@@ -60,13 +60,13 @@ def test_proposal_worked_example(smap):
 
 def test_ig_zero_for_point_mass(smap):
     places = [smap.get("meeting_room_a"), smap.get("meeting_room_c")]
-    L = likelihood_matrix("floor", places, ("1", "2"), 0.1)
+    L = likelihood_matrix("landmark", places, ("reception", "stairs"), 0.1)
     assert expected_information_gain(np.array([1.0, 0.0]), L) == pytest.approx(0.0, abs=1e-12)
 
 
 def test_likelihood_columns_sum_to_one(smap):
-    places = [smap.get(i) for i in ("meeting_room_a", "meeting_room_b", "meeting_room_c")]
-    for attr in ("floor", "area", "landmark"):
+    places = [smap.get(i) for i in ("meeting_room_a", "meeting_room_b", "meeting_room_d")]
+    for attr in ("area", "landmark"):
         L = likelihood_matrix(attr, places, answer_domain(attr, places), 0.2)
         assert L.sum(axis=0) == pytest.approx(np.ones(3))
 
@@ -90,12 +90,12 @@ def test_eps_to_zero_approaches_hard_filter(smap):
 def test_splits_and_question_text(smap):
     places = [smap.get("vision_lab"), smap.get("robotics_lab")]
     p = np.array([0.5, 0.5])
-    assert not splits("floor", places, p, 0.05)
-    assert splits("landmark", places, p, 0.05)
-    assert not splits("landmark", places, np.array([0.99, 0.01]), 0.05)
+    assert not splits("landmark", places, p, 0.05)  # both labs are near the stairs
+    assert splits("area", places, p, 0.05)
+    assert not splits("area", places, np.array([0.99, 0.01]), 0.05)
     q = make_question("landmark", ("elevator", "stairs"), smap)
     assert q.text == "What is it near: the elevator or the stairs?"
-    assert "hay" in make_question("floor", ("1", "2"), smap, "vi").text
+    assert "hay" in make_question("area", ("east", "west"), smap, "vi").text
 
 
 def test_parse_answer(smap):
@@ -109,8 +109,7 @@ def test_parse_answer(smap):
     assert parse_answer("thang máy", q, smap) == "elevator"
     assert parse_answer("banana", q, smap) == INVALID
     assert parse_answer("elevator or reception", q, smap) == INVALID
-    qf = make_question("floor", ("1", "2"), smap)
-    assert parse_answer("upstairs", qf, smap) == "2"
-    assert parse_answer("2", qf, smap) == "2"
+    qa = make_question("area", ("north", "west"), smap)
+    assert parse_answer("on the west side", qa, smap) == "west"
     qt = make_question("type", ("lab", "meeting_room"), smap)
     assert parse_answer("a conference room", qt, smap) == "meeting_room"

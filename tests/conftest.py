@@ -17,4 +17,4 @@ def grounder(smap):
 
 @pytest.fixture
 def params():
-    return PolicyParams(T=0.1, tau=0.8, tau_floor=0.5, delta=0.05, eps=0.1, max_turns=2)
+    return PolicyParams(tau=0.8, delta=0.05, eps=0.1, max_turns=2)

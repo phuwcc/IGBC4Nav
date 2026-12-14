@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run the 10 fixed test cases through condition C and send the goals to Nav2 in the simulator.
+# Run the 10 fixed test cases through condition E and send the goals to Nav2 in the simulator.
 # Needs scripts/sim_up.sh running in another terminal. Output: results/sim/ (label "simulation").
-# Extra arguments go to experiments/run_sim.py (e.g. --cases t01 t31).
+# Extra arguments go to experiments/run_sim.py (e.g. --baseline, --repeats 2).
 set -euo pipefail
 source "$(dirname "$0")/_env.sh" ros
 echo "waiting for Nav2 to start (about 1 min after sim_up.sh) ..."

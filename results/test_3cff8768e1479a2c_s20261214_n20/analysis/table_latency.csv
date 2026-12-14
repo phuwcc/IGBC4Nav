@@ -1,0 +1,5 @@
+condition,code_median_ms,llm_median_ms,total_median_ms,total_p95_ms
+A,0.4746,0.0000,0.4746,0.8689
+B:landmark-area-type,0.5632,0.0000,0.5632,0.9304
+C,0.5560,0.0000,0.5560,0.9254
+D,0.5560,0.0000,0.5560,0.9281

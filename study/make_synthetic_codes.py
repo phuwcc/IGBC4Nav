@@ -48,7 +48,7 @@ def main() -> None:
     rows = []
     for k in range(N):
         code = f"synthetic-{k:02d}"
-        g, b_order = assignment(code, data["b_orders"])
+        g, b_order = assignment(code, data["b_orders"], number=k + 1)
         blocks = []
         for pos, (cond, set_) in enumerate(GROUPS[g], start=1):
             order = list(rng.permutation(data["sets"][set_]))
@@ -87,6 +87,7 @@ def main() -> None:
             "v": 1,
             "synthetic": True,
             "code": code,
+            "number": k + 1,
             "group": g,
             "b_order": b_order,
             "blocks": blocks,

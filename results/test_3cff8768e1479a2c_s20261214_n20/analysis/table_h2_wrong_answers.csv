@@ -1,0 +1,10 @@
+eps_true,condition,n_with_wrong_answer,acc_given_wrong_answer,wrong_goal_given_wrong_answer,acc_overall
+low,C,0,,,0.7450
+low,D,0,,,0.7450
+low,B-dev,0,,,0.7454
+mid,C,141,0.0000,0.9149,0.6908
+mid,D,141,0.0000,0.9504,0.6908
+mid,B-dev,161,0.0000,0.8758,0.6783
+high,C,281,0.0000,0.9004,0.6400
+high,D,281,0.0000,0.9217,0.6400
+high,B-dev,309,0.0000,0.8803,0.6254

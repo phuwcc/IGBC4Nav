@@ -5,7 +5,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-COLORS = {"C": "#257de0", "B": "#f47230", "D": "#00b894", "A": "#6a4ce2", "ref": "#9c9c9c"}
+COLORS = {
+    "C": "#257de0",
+    "B": "#f47230",
+    "D": "#00b894",
+    "A": "#6a4ce2",
+    "E": "#d6336c",
+    "F": "#8d6708",
+    "ref": "#9c9c9c",
+}
 TEXT = "#191919"
 TEXT2 = "#666666"
 

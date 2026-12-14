@@ -1,5 +1,9 @@
 # Blockers
 
+## B0 — LLM responses recorded for dev only (open)
+The local model has been run on the 40 dev cases (grounding for E). Tuning with these responses and
+recording the test split are still to do, so there are no E/F results. See "Recording LLM responses" in `README.md`.
+
 ## B1 — TurtleBot 4 simulator (all resolved; logged for reproducibility)
 Environment: ROS 2 Humble, Ignition Gazebo Fortress 6.18, hybrid Intel + NVIDIA RTX A2000 laptop
 (PRIME on-demand), NVIDIA driver 580.178.04. All work-arounds are built into `scripts/sim_up.sh`
@@ -35,8 +39,7 @@ and `clarify_nav/ros/launch/sim.launch.py`.
    minutes. Headless EGL (`--headless-rendering`) is broken both ways here: Mesa gives the constant
    0.164 m, and NVIDIA EGL segfaults. `NVIDIA=0 scripts/sim_up.sh` disables the GPU settings on
    other machines.
-   **Result after the fix: 9/9 goals reached in simulation** (`results/sim/runs_sim.csv`, mean
-   50.3 s, median 48.3 s). Failed attempts before the fix are kept in `results/sim/attempts/`.
+   After the fix goals are reached; current numbers are in `results/sim/`. Failed attempts before the fix are kept in `results/sim/attempts/`.
 
 ## B2 — Real robot (deferred by design)
 Nothing was run on a real TurtleBot 4. `config/executor_real.yaml` is configuration only; see

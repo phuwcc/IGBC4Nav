@@ -28,14 +28,13 @@ class Place:
     name: str
     aliases: tuple[str, ...]
     type: str
-    floor: str
     area: str
     landmark: str
     pose: Pose2D
 
     def attr(self, name: str) -> str:
-        """Return the value of a categorical attribute (type, floor, area, landmark)."""
-        if name not in ATTRIBUTES:
+        """Value of a categorical attribute (type, area, landmark), or the place's ``name``."""
+        if name != "name" and name not in ATTRIBUTES:
             raise KeyError(name)
         return str(getattr(self, name))
 
@@ -89,7 +88,6 @@ def _place(d: dict[str, Any]) -> Place:
         name=d["name"],
         aliases=tuple(d.get("aliases", ())),
         type=str(d["type"]),
-        floor=str(d["floor"]),
         area=str(d["area"]),
         landmark=str(d["landmark"]),
         pose=Pose2D(float(pose["x"]), float(pose["y"]), float(pose.get("yaw", 0.0))),

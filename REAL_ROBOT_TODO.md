@@ -8,8 +8,8 @@ Goal: the real-robot phase is a **configuration change plus a short run**, not n
       (e.g. `ros2 launch turtlebot4_navigation slam.launch.py`, then
       `ros2 run nav2_map_server map_saver_cli -f maps/real_floor`).
 - [ ] Set `executor.map_file` in `config/executor_real.yaml`.
-- [ ] Decide how 2 floors are handled: the robot works on ONE floor; either restrict the place set
-      to that floor or keep `floor` as a semantic attribute only (as in the simulator).
+- [ ] Edit `data/places.yaml` to the rooms of the real floor (areas and landmarks people can see),
+      then rewrite the cases: a new map needs new dev/test cases and a new `make calibrate`.
 
 ## 2. Re-record poses in the real map frame
 - [ ] Start localization + RViz on the real map, then for every place:

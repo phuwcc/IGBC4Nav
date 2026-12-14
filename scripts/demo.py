@@ -1,4 +1,7 @@
-"""Text demo of the dialogue loop (condition C, frozen params, fake executor).
+"""Text demo of the dialogue loop (condition E by default, frozen params, fake executor).
+
+E needs the LLM server (scripts/llm_local.sh) for commands that are not in the response cache; if it
+is not running, the robot falls back to TF-IDF and says so.
 
 python scripts/demo.py "take me to the meeting room" --answers reception
 python scripts/demo.py "go to the meeting room" --interactive
@@ -9,11 +12,11 @@ from __future__ import annotations
 import argparse
 
 from clarify_nav.config import FROZEN_PARAMS, load_config
-from clarify_nav.grounding import Grounder
 from clarify_nav.nav_client import make_executor
-from clarify_nav.policy import condition_by_name, run_dialogue
-from clarify_nav.question import INVALID, UNKNOWN_LABEL, Question, parse_answer
+from clarify_nav.policy import condition_by_name
+from clarify_nav.question import INVALID, UNKNOWN_LABEL, Question
 from clarify_nav.semantic_map import load_map
+from clarify_nav.session import Session
 
 
 def main() -> None:
@@ -21,13 +24,12 @@ def main() -> None:
     ap.add_argument("command")
     ap.add_argument("--answers", nargs="*", default=[], help="scripted free-text answers")
     ap.add_argument("--interactive", action="store_true")
-    ap.add_argument("--condition", default="C")
+    ap.add_argument("--condition", default="E")
     args = ap.parse_args()
     cfg = load_config(frozen=FROZEN_PARAMS.exists())
     smap = load_map(cfg.map_path)
-    g = Grounder(smap, cfg.grounding).ground(args.command)
+    session = Session(cfg, smap, condition_by_name(args.condition))
     print(f"USER : {args.command}")
-    print(f"       [grounding: {g.status}; candidates {list(g.candidate_ids)}]")
     scripted = list(args.answers)
 
     def ask(q: Question) -> str | None:
@@ -36,14 +38,17 @@ def main() -> None:
         if not args.interactive:
             text = scripted.pop(0) if scripted else ""
             print(f"USER : {text or UNKNOWN_LABEL['en']}")
-            return parse_answer(text, q, smap)
+            return session.parse(text, q)
         while True:  # interactive: re-ask until the answer matches an option or "I don't know"
-            ans = parse_answer(input("USER : "), q, smap)
+            ans = session.parse(input("USER : "), q)
             if ans != INVALID:
                 return ans
             print('ROBOT: Sorry, please answer with one of the options (or "I don\'t know").')
 
-    res = run_dialogue(g, condition_by_name(args.condition), cfg.policy, smap, ask, cfg.attributes)
+    res = session.run(args.command, ask)
+    print(f"       [scores from {res.info['source']}; candidates {list(res.candidate_ids)}]")
+    for e in res.info.get("errors", [])[:2]:
+        print(f"       [LLM: {e[:150]}]")
     if res.status == "goal":
         place = smap.get(res.goal_id)
         nav = make_executor(cfg.executor).execute(place.id, place.pose)

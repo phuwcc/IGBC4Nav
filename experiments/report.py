@@ -49,13 +49,17 @@ def build(run_dir: Path) -> tuple[dict, dict]:
         "ci_method": s["ci_method"],
         "b_dev": s["b_dev"],
     }
-    for k in ("raw_T1", "default_T", "fitted_T"):
-        for m in ("T", "log_loss", "ece15"):
-            v[f"cal.{k}.{m}"] = cal[k][m]
+    for src in ("tfidf", "llm"):
+        if src not in cal:
+            continue
+        for k in ("raw_T1", "default_T", "fitted_T"):
+            for m in ("T", "log_loss", "ece15"):
+                v[f"cal.{src}.{k}.{m}"] = cal[src][k][m]
+        for m in ("T", "min_match", "n_cases_logloss", "n_cases_ece", "T_at_bound"):
+            v[f"cal.{src}.{m}"] = cal[src][m]
     for k, val in cal["selected"].items():
         v[f"sel.{k}"] = val
-    v["cal.n_logloss"] = cal["n_cases_logloss"]
-    v["cal.n_ece"] = cal["n_cases_ece"]
+    v["llm_model"] = cal["llm_model"]
     runs = pd.read_csv(
         run_dir / "runs.csv",
         usecols=["condition", "case_id", "case_type", "cand_recall"],
@@ -90,18 +94,19 @@ def build(run_dir: Path) -> tuple[dict, dict]:
         v[f"bworst.{lvl}"] = d["worst"]
     for cond, d in s["latency_ms"].items():
         c = "B-dev" if cond.startswith("B:") else cond
-        v[f"lat.{c}.median"] = d["median_ms"]
-        v[f"lat.{c}.p95"] = d["p95_ms"]
+        for m, x in d.items():
+            v[f"lat.{c}.{m}"] = x
     sens = pd.read_csv(an / "table_sensitivity_exploratory.csv")
     for _, r in sens.iterrows():
         for m in ("Acc.", "Wrong", "Unres.", "Turns"):
-            v[f"sens.{r.eps_true}.{r.model_eps}.{r.tau_floor}.{r.condition}.{m}"] = r[m]
+            v[f"sens.{r.eps_true}.{r.model_eps}.{r.tau}.{r.condition}.{m}"] = r[m]
     sim = resolve("results/sim/manifest_runs_sim.json")
     if sim.exists():
         sm = json.loads(sim.read_text())
         v["sim.status"] = "run in this environment (TurtleBot 4 Ignition simulator)"
         for k, x in sm["summary"].items():
             v[f"sim.{k}"] = x
+        v["sim.condition"], v["sim.repeats"] = sm["condition"], sm["repeats"]
     else:
         v["sim.status"] = "NOT run in this environment (see BLOCKERS.md)"
     fz = yaml.safe_load(resolve("data/frozen_params.yaml").read_text())
@@ -126,19 +131,26 @@ def build(run_dir: Path) -> tuple[dict, dict]:
         "h2": md_table(
             pd.read_csv(an / "table_h2_wrong_answers.csv").set_index(["eps_true", "condition"])
         ),
+        "grounding": md_table(pd.read_csv(an / "table_grounding.csv").set_index("source")),
         "sens_mid": md_table(
             sens[sens.eps_true == "mid"]
             .drop(columns="eps_true")
-            .set_index(["model_eps", "tau_floor", "condition"])
+            .set_index(["model_eps", "tau", "condition"])
         ),
         "latency": md_table(pd.read_csv(an / "table_latency.csv").set_index("condition")),
     }
+    usage = an / "table_llm_usage.csv"
+    if usage.exists():
+        tables["llm_usage"] = md_table(pd.read_csv(usage).set_index("condition"))
+    base = resolve("results/sim/baseline.csv")
+    if base.exists():
+        tables["sim_baseline"] = md_table(pd.read_csv(base).set_index("goal_id"), "{:.1f}")
     if sim.exists():
         sdf = pd.read_csv(resolve("results/sim/runs_sim.csv"))
         tables["sim"] = md_table(
             sdf[
                 [
-                    "label",
+                    "run",
                     "case_id",
                     "case_type",
                     "status",
@@ -155,6 +167,14 @@ def build(run_dir: Path) -> tuple[dict, dict]:
     else:
         tables["sim"] = "_No simulator rows: the simulator run did not complete here._"
     return v, tables
+
+
+def select_sections(template: str, recorded: bool) -> str:
+    """Keep the [[if llm]] or the [[if no-llm]] blocks, depending on recorded LLM responses."""
+    for tag, keep in (("llm", recorded), ("no-llm", not recorded)):
+        pat = rf"\[\[if {tag}\]\]\n(.*?)\[\[end\]\]\n"
+        template = re.sub(pat, r"\1" if keep else "", template, flags=re.S)
+    return template
 
 
 def fill(template: str, v: dict, tables: dict) -> str:
@@ -183,7 +203,8 @@ def main() -> None:
         for k in sorted(v):
             print(k, "=", v[k])
         return
-    text = fill(resolve(args.template).read_text(), v, tables)
+    template = select_sections(resolve(args.template).read_text(), "main.mid.E.Acc." in v)
+    text = fill(template, v, tables)
     text = re.sub(r"\A<!--.*?-->\s*", "", text, flags=re.S)  # drop the template's header comment
     resolve(args.out).write_text(text)
     print(f"wrote {args.out} from {run_dir}")

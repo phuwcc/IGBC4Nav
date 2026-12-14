@@ -9,7 +9,7 @@ def test_load_default():
     cfg = load_config()
     assert cfg.executor.kind == "fake"
     assert cfg.policy.max_turns == 2
-    assert cfg.attributes == ("type", "floor", "area", "landmark")
+    assert cfg.attributes == ("type", "area", "landmark")
 
 
 def test_hash_changes_with_params():

@@ -34,6 +34,15 @@ METRICS = (
 )
 
 
+def _llm_columns(info: dict) -> dict[str, int]:
+    """LLM requests in the dialogue, API calls incl. regenerations, and whether the LLM failed
+    (E: TF-IDF fallback; F: dialogue given up)."""
+    failed = info.get("failed", int(info.get("source") == "tfidf_fallback"))
+    attempts = info.get("attempts", 0)
+    calls = info.get("calls", min(attempts, 1))
+    return {"llm_requests": calls, "llm_calls": attempts, "llm_failed": failed}
+
+
 def outcome(case: Case, res: DialogueResult) -> dict[str, object]:
     """Flatten a dialogue result into one CSV row (deterministic fields only)."""
     has_t = case.target is not None
@@ -50,13 +59,19 @@ def outcome(case: Case, res: DialogueResult) -> dict[str, object]:
         "acted": int(acted),
         "turns": res.turns,
         "n_unknown": res.n_unknown,
-        "cand_recall": int(has_t and case.target in res.candidate_ids),
+        "first_turn": int(correct and res.turns <= 1),
+        "asked": int(res.turns > 0),
+        # F has no candidate set (selector "llm"): recall is not defined there
+        "cand_recall": float("nan")
+        if res.info.get("source") == "llm_direct"
+        else int(has_t and case.target in res.candidate_ids),
         "n_candidates": len(res.candidate_ids),
         "questions": "|".join(s.attr for s in res.steps),
         "answers": "|".join(s.answer or "?" for s in res.steps),
         "p_max_initial": round(res.p_max_initial, 6),
         "p_max_final": round(res.p_max_final, 6),
         "entropy_initial": round(res.entropy_initial, 6),
+        **_llm_columns(res.info),
     }
 
 
@@ -76,9 +91,9 @@ def summarize(df: pd.DataFrame) -> dict[str, float]:
         "unresolved_rate": m(1 - t.acted),
         "false_act_rate": m(nm.acted),
         "turns": m(df.turns),
-        "first_turn_res": m((amb.correct == 1) & (amb.turns <= 1)),
+        "first_turn_res": m(amb.first_turn),
         "candidate_recall": m(t.cand_recall),
-        "redundant_ask_rate": m(clr.turns > 0),
+        "redundant_ask_rate": m(clr.asked),
         "n": float(len(df)),
     }
 

@@ -1,0 +1,9 @@
+# Claude API. Needs `pip install -e .[anthropic]` and `ant auth login` (or ANTHROPIC_API_KEY).
+# No temperature here: the current Claude API rejects sampling parameters with a 400, so
+# repeatability comes from the response cache, not from temperature 0.
+provider: anthropic
+model: claude-opus-5-5
+effort: low
+max_tokens: 16000
+max_regen: 2
+timeout_s: 120

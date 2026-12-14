@@ -1,22 +1,27 @@
-# Model / policy configuration. T, tau, delta, eps are overwritten by data/frozen_params.yaml
-# (tuned on dev only by experiments/calibrate.py). Values here are a-priori defaults.
+# Model / policy configuration. Values marked (dev) are overwritten by data/frozen_params.yaml,
+# which experiments/calibrate.py writes from the dev split only.
 map_path: data/places.yaml
-attributes: [type, floor, area, landmark]
-grounding:
+attributes: [type, area, landmark]
+grounding:                # condition A-D: character TF-IDF + alias dictionary
   ngram_min: 2
   ngram_max: 4
-  alias_bonus: 0.3      # exact alias (whole-phrase) match bonus
-  attr_bonus: 0.25      # bonus per attribute value mentioned in the command (e.g. "near the lift")
-  min_match: 0.45       # max score below this -> no_match
+  alias_bonus: 0.3        # exact alias (whole-phrase) match bonus
+  attr_bonus: 0.25        # bonus per attribute value mentioned in the command ("near the lift")
+  min_match: 0.45         # (dev) max score below this -> no_match
+  T: 0.1                  # (dev) softmax temperature for TF-IDF scores
   max_candidates: 5
-  cand_margin: 0.35     # candidates must score within this of the best
+  cand_margin: 0.35       # candidates must score within this of the best
+llm_grounding:            # condition E: integer relevance 0-10 from the LLM, divided by 10
+  min_match: 0.45         # (dev)
+  T: 0.1                  # (dev)
+  max_candidates: 5
+  cand_margin: 0.35
 policy:
-  T: 0.1
-  tau: 0.8
-  tau_floor: 0.5
-  delta: 0.05
-  eps: 0.1
+  tau: 0.8                # (dev) act when p_max >= tau; below it after the last question -> unresolved
+  delta: 0.05             # (dev) minimum useful information gain, bits
+  eps: 0.1                # (dev) answer-noise of the MODEL; always > 0
   max_turns: 2
   split_min: 0.05
+llm: config/llm_local.yaml   # or config/llm_anthropic.yaml
 executor:
   kind: fake

@@ -1,0 +1,10 @@
+# Open-weights model on this machine (scripts/llm_local.sh). Free, no key, greedy decoding.
+provider: openai_compat
+model: Qwen3-4B-Instruct-2507-Q4_K_M
+base_url: http://127.0.0.1:8089/v1
+api_key_env: ""            # name of the environment variable that holds the key, if the server needs one
+temperature: 0.0
+seed: 0
+max_tokens: 1200
+max_regen: 2               # regenerations after an invalid output, then TF-IDF fallback
+timeout_s: 120

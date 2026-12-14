@@ -15,7 +15,7 @@ DEFAULT_CONFIG = REPO_ROOT / "config" / "default.yaml"
 FROZEN_PARAMS = REPO_ROOT / "data" / "frozen_params.yaml"
 
 #: Attributes that can be asked about, in canonical order (also the IG tie-break order).
-ATTRIBUTES: tuple[str, ...] = ("type", "floor", "area", "landmark")
+ATTRIBUTES: tuple[str, ...] = ("type", "area", "landmark")
 
 
 @dataclass(frozen=True)
@@ -27,17 +27,53 @@ class GroundingParams:
     alias_bonus: float = 0.3
     attr_bonus: float = 0.25
     min_match: float = 0.45
+    T: float = 0.1
     max_candidates: int = 5
     cand_margin: float = 0.35
+
+    def __post_init__(self) -> None:
+        if self.T <= 0:
+            raise ValueError("temperature T must be > 0")
+
+
+@dataclass(frozen=True)
+class LLMGroundingParams:
+    """Turns LLM relevance scores (0-10, divided by 10) into candidates and a belief."""
+
+    min_match: float = 0.45
+    T: float = 0.1
+    max_candidates: int = 5
+    cand_margin: float = 0.35
+
+    def __post_init__(self) -> None:
+        if self.T <= 0:
+            raise ValueError("temperature T must be > 0")
+
+
+@dataclass(frozen=True)
+class LLMParams:
+    """LLM endpoint. The key itself is never stored, only the name of its environment variable."""
+
+    provider: str = "openai_compat"  # openai_compat | anthropic
+    model: str = ""
+    base_url: str = ""
+    api_key_env: str = ""
+    temperature: float | None = None  # None = not sent (the Claude API rejects it)
+    seed: int | None = None
+    effort: str | None = None
+    max_tokens: int = 1200
+    max_regen: int = 2
+    timeout_s: float = 120.0
 
 
 @dataclass(frozen=True)
 class PolicyParams:
-    """Parameters of the belief / decision loop (T, tau, delta, eps are tuned on dev)."""
+    """Parameters of the decision loop (tau, delta, eps are tuned on dev).
 
-    T: float = 0.1
+    Temperatures belong to the score source (TF-IDF or LLM), see the grounding parameters.
+    """
+
     tau: float = 0.8
-    tau_floor: float = 0.5
     delta: float = 0.05
     eps: float = 0.1
     max_turns: int = 2
@@ -46,8 +82,6 @@ class PolicyParams:
     def __post_init__(self) -> None:
         if not self.eps > 0:
             raise ValueError("model eps must be > 0")
-        if self.T <= 0:
-            raise ValueError("temperature T must be > 0")
 
 
 @dataclass(frozen=True)
@@ -71,7 +105,9 @@ class Config:
     """Top-level configuration."""
 
     grounding: GroundingParams = field(default_factory=GroundingParams)
+    llm_grounding: LLMGroundingParams = field(default_factory=LLMGroundingParams)
     policy: PolicyParams = field(default_factory=PolicyParams)
+    llm: LLMParams = field(default_factory=LLMParams)
     executor: ExecutorParams = field(default_factory=ExecutorParams)
     attributes: tuple[str, ...] = ATTRIBUTES
     map_path: str = "data/places.yaml"
@@ -92,11 +128,18 @@ def _build(cls: type, data: dict[str, Any] | None) -> Any:
     return cls(**data)
 
 
+def load_llm_params(path: str | Path) -> LLMParams:
+    """Load an LLM profile (``config/llm_*.yaml``)."""
+    return _build(LLMParams, yaml.safe_load(resolve(path).read_text()))
+
+
 def config_from_dict(d: dict[str, Any]) -> Config:
     """Build a :class:`Config` from a nested dict (missing keys use defaults)."""
     return Config(
         grounding=_build(GroundingParams, d.get("grounding")),
+        llm_grounding=_build(LLMGroundingParams, d.get("llm_grounding")),
         policy=_build(PolicyParams, d.get("policy")),
+        llm=load_llm_params(d["llm"]) if d.get("llm") else LLMParams(),
         executor=_build(ExecutorParams, d.get("executor")),
         attributes=tuple(d.get("attributes", ATTRIBUTES)),
         map_path=d.get("map_path", "data/places.yaml"),
@@ -121,11 +164,21 @@ def load_config(
     if frozen:
         fpath = FROZEN_PARAMS if frozen is True else Path(frozen)
         fz = yaml.safe_load(Path(fpath).read_text())
-        cfg = replace(cfg, policy=replace(cfg.policy, **fz["policy"]))
+        cfg = apply_frozen(cfg, fz)
     if executor_path:
         ex = yaml.safe_load(Path(executor_path).read_text())["executor"]
         cfg = replace(cfg, executor=_build(ExecutorParams, ex))
     return cfg
+
+
+def apply_frozen(cfg: Config, fz: dict[str, Any]) -> Config:
+    """Overlay the dev-tuned parameters of ``frozen_params.yaml``."""
+    return replace(
+        cfg,
+        grounding=replace(cfg.grounding, **fz["grounding"]),
+        llm_grounding=replace(cfg.llm_grounding, **fz["llm_grounding"]),
+        policy=replace(cfg.policy, **fz["policy"]),
+    )
 
 
 def config_hash(cfg: Config) -> str:

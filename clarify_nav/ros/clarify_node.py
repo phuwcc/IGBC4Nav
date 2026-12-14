@@ -6,8 +6,9 @@ Topics (std_msgs/String):
     ~ /clarify/answer    in   free text or an option value / label; "I don't know" allowed
     ~ /clarify/status    out  JSON status events (grounding, goal, nav result, unresolved, ...)
 
-It runs the same ``run_dialogue`` loop as the experiments. Goals go through the configured
-executor (fake | sim | real); sim and real both use ``Nav2Executor``.
+It runs the same dialogue code as the experiments (condition E by default; if the LLM server is
+not reachable, the scores come from TF-IDF and the "understood" event says so). Goals go through
+the configured executor (fake | sim | real); sim and real both use ``Nav2Executor``.
 
 Run:  python -m clarify_nav.ros.clarify_node --ros-args -p executor_config:=config/executor_sim.yaml
 """
@@ -25,11 +26,11 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 from clarify_nav.config import FROZEN_PARAMS, load_config
-from clarify_nav.grounding import Grounder
 from clarify_nav.nav_client import make_executor
-from clarify_nav.policy import condition_by_name, run_dialogue
-from clarify_nav.question import INVALID, UNKNOWN_LABEL, Question, parse_answer
+from clarify_nav.policy import condition_by_name
+from clarify_nav.question import INVALID, UNKNOWN_LABEL, Question
 from clarify_nav.semantic_map import load_map, load_pose_overlay
+from clarify_nav.session import Session
 
 
 class ClarifyNode(Node):
@@ -41,7 +42,7 @@ class ClarifyNode(Node):
             "config": "",
             "executor_config": "config/executor_fake.yaml",
             "poses": "",
-            "condition": "C",
+            "condition": "E",
             "lang": "en",
             "answer_timeout_s": 60.0,
         }
@@ -57,8 +58,8 @@ class ClarifyNode(Node):
         if g("poses"):
             smap = smap.with_poses(load_pose_overlay(g("poses")))
         self.smap = smap
-        self.grounder = Grounder(smap, self.cfg.grounding)
         self.cond = condition_by_name(g("condition"))
+        self.session = Session(self.cfg, smap, self.cond)
         self.lang = g("lang")
         self.timeout = float(g("answer_timeout_s"))
         self.executor_ = make_executor(self.cfg.executor, node=self)
@@ -104,7 +105,7 @@ class ClarifyNode(Node):
                 text = self._answers.get(timeout=self.timeout)
             except queue.Empty:
                 return None
-            ans = parse_answer(text, q, self.smap)
+            ans = self.session.parse(text, q)
             if ans != INVALID:
                 return ans
             self.status(event="unrecognised_answer", answer=text)
@@ -112,12 +113,12 @@ class ClarifyNode(Node):
 
     def _dialogue(self, command: str) -> None:
         try:
-            g = self.grounder.ground(command)
+            res = self.session.run(command, self._ask)
             self.status(
-                event="grounded", command=command, status=g.status, candidates=list(g.candidate_ids)
-            )
-            res = run_dialogue(
-                g, self.cond, self.cfg.policy, self.smap, self._ask, self.cfg.attributes, self.lang
+                event="understood",
+                command=command,
+                source=res.info.get("source"),
+                candidates=list(res.candidate_ids),
             )
             if res.status != "goal":
                 self.status(event=res.status, turns=res.turns)

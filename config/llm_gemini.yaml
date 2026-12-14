@@ -1,0 +1,11 @@
+# Gemini API through its OpenAI-compatible endpoint. Needs the environment variable GEMINI_API_KEY
+# (never write the key in this file). No seed: repeatability comes from the response cache.
+provider: openai_compat
+model: gemini-3.5-flash-lite
+base_url: https://generativelanguage.googleapis.com/v1beta/openai
+api_key_env: GEMINI_API_KEY
+temperature: 0.0
+effort: low                # sent as reasoning_effort; thinking tokens count towards max_tokens
+max_tokens: 8000
+max_regen: 2
+timeout_s: 120

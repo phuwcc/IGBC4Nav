@@ -1,16 +1,18 @@
-"""The single dialogue loop shared by all conditions (A, B, C, D).
+"""The dialogue loop shared by conditions A, B, C, D and E (F is in ``llm_direct.py``).
 
 Decision rule (all conditions except A):
-    p_max >= tau                              -> send goal (argmax)
-    elif turns < max_turns and a question q is selected with IG(q) > delta -> ask q
-    else                                      -> goal if p_max >= tau_floor, otherwise "unresolved"
+    p_max >= tau                                            -> send goal (argmax)
+    elif turns < max_turns and some question has IG > delta -> ask it
+    else                                                    -> "unresolved"
 
-Conditions differ only in question selection and belief update:
-    A  Always Act: never asks; goal = argmax of the initial belief.
-    B  Fixed Question: first attribute in a fixed order that splits the candidates with IG > delta.
-    C  Information Gain: attribute with maximal IG (> delta); Bayesian update with noise model eps.
-    D  Ablation: IG selection as C, but candidates contradicting the answer are removed
-       (hard filter).
+Conditions differ in where the scores come from, in question selection and in the belief update:
+    A  Always Act: never asks; goal = argmax of the initial belief (TF-IDF).
+    B  Fixed Question: first attribute of a fixed order that splits the candidates with IG > delta.
+    C  Information Gain: attribute with maximal IG (> delta); Bayesian update with noise eps.
+    D  Ablation: IG selection as C, but a hard filter instead of the Bayesian update.
+    E  As C, with scores from the LLM instead of TF-IDF (main condition).
+    E-nocheck, E-nolist  E without the output check / without the place list in the prompt.
+    F, F-names  The LLM runs the dialogue; F-names assumes users know official room names.
 
 The policy only sees the command (through its grounding) and the answers returned by
 ``answer_fn``; it never sees the target or the simulator's noise parameters.
@@ -42,32 +44,38 @@ AnswerFn = Callable[[Question], "str | None"]
 
 @dataclass(frozen=True)
 class Condition:
-    """Experimental condition."""
+    """Experimental condition. ``source`` names the grounder that supplies the scores."""
 
     name: str
-    selector: Literal["none", "fixed", "ig"]
+    selector: Literal["none", "fixed", "ig", "llm"]
     update: Literal["bayes", "hard"] = "bayes"
     order: tuple[str, ...] = ()
+    source: Literal["tfidf", "llm", "llm-nocheck", "llm-nolist", "none"] = "tfidf"
 
 
 COND_A = Condition("A", "none")
-COND_C = Condition("C", "ig", "bayes")
+COND_C = Condition("C", "ig")
 COND_D = Condition("D", "ig", "hard")
+COND_E = Condition("E", "ig", source="llm")
+COND_E_NOCHECK = Condition("E-nocheck", "ig", source="llm-nocheck")
+COND_E_NOLIST = Condition("E-nolist", "ig", source="llm-nolist")
+COND_F = Condition("F", "llm", source="none")
+COND_F_NAMES = Condition("F-names", "llm", source="none")
+_NAMED = {
+    c.name: c
+    for c in (COND_A, COND_C, COND_D, COND_E, COND_E_NOCHECK, COND_E_NOLIST, COND_F, COND_F_NAMES)
+}
 
 
 def condition_b(order: Sequence[str]) -> Condition:
     """Fixed-question baseline for one attribute order."""
-    return Condition("B:" + "-".join(order), "fixed", "bayes", tuple(order))
+    return Condition("B:" + "-".join(order), "fixed", order=tuple(order))
 
 
 def condition_by_name(name: str) -> Condition:
-    """Parse ``A``, ``C``, ``D`` or ``B:attr-attr-...``."""
-    if name == "A":
-        return COND_A
-    if name == "C":
-        return COND_C
-    if name == "D":
-        return COND_D
+    """Parse a condition name (``A``, ``C``, ``E-nolist``, ``B:attr-attr-...``)."""
+    if name in _NAMED:
+        return _NAMED[name]
     if name.startswith("B:"):
         return condition_b(name[2:].split("-"))
     raise ValueError(f"unknown condition {name}")
@@ -99,6 +107,7 @@ class DialogueResult:
     p_max_initial: float
     p_max_final: float
     steps: list[Step] = field(default_factory=list)
+    info: dict = field(default_factory=dict)  # LLM bookkeeping (attempts, latency, ...)
 
 
 def select_question(
@@ -139,10 +148,10 @@ def run_dialogue(
 ) -> DialogueResult:
     """Run the shared decision loop for one command."""
     if grounding.status != "ok" or not grounding.candidate_idx:
-        return DialogueResult("no_match", None, 0, 0, (), 0.0, 0.0, 0.0)
+        return DialogueResult("no_match", None, 0, 0, (), 0.0, 0.0, 0.0, info=dict(grounding.info))
     places = [smap.places[i] for i in grounding.candidate_idx]
     ids = grounding.candidate_ids
-    p = softmax(grounding.candidate_scores, params.T)
+    p = softmax(grounding.candidate_scores, grounding.T)
     h0, pmax0 = entropy_bits(p), float(p.max())
     steps: list[Step] = []
     asked: set[str] = set()
@@ -150,7 +159,16 @@ def run_dialogue(
 
     def finish(status: str, goal: str | None) -> DialogueResult:
         return DialogueResult(
-            status, goal, len(steps), n_unknown, ids, h0, pmax0, float(p.max()), steps
+            status,
+            goal,
+            len(steps),
+            n_unknown,
+            ids,
+            h0,
+            pmax0,
+            float(p.max()),
+            steps,
+            dict(grounding.info),
         )
 
     if cond.selector == "none":
@@ -180,6 +198,4 @@ def run_dialogue(
             p = bayes_update(p, L[opts.index(ans)])
         steps.append(Step(attr, opts, ig, ans, pmax_before, float(p.max()), entropy_bits(p)))
 
-    if p.max() >= params.tau_floor:
-        return finish("goal", ids[int(np.argmax(p))])
     return finish("unresolved", None)

@@ -5,9 +5,9 @@ resamples, 95% two-sided, seed 0. Per-case values are first averaged over seeds 
 levels within the noise level. McNemar: exact binomial test on discordant (case, seed, p_unknown)
 dialogue pairs (pairs within a case are not independent; the bootstrap CI is the primary
 inference).
-B is reported as: B-dev (order selected on dev), B-best / B-worst (best / worst of the 24 orders
+B is reported as: B-dev (order selected on dev), B-best / B-worst (best / worst of the 6 orders
 on THIS split by goal accuracy at that noise level, i.e. optimistic / pessimistic oracle), and
-B-mean (per-case mean over the 24 orders).
+B-mean (per-case mean over the 6 orders).
 """
 
 from __future__ import annotations
@@ -31,7 +31,21 @@ CI_METHOD = (
     "test on discordant dialogue pairs (case x seed x p_unknown; not independent within a case)."
 )
 EPS_ORDER = ["low", "mid", "high"]
-LABELS = ["A", "B-dev", "B-best", "B-worst", "B-mean", "C", "D"]
+B_LABELS = ["B-dev", "B-best", "B-worst", "B-mean"]
+LLM_LABELS = ["E", "E-nocheck", "E-nolist", "F", "F-names"]
+LABELS = ["A", *B_LABELS, "C", "D", *LLM_LABELS]
+PAIRS = [
+    ("C", "A"),
+    ("C", "B-dev"),
+    ("C", "B-mean"),
+    ("C", "B-best"),
+    ("C", "D"),
+    ("E", "C"),
+    ("E", "F"),
+    ("E", "F-names"),
+    ("E", "E-nocheck"),
+    ("E", "E-nolist"),
+]
 PRETTY = {
     "goal_accuracy": "Acc.",
     "wrong_goal_rate": "Wrong",
@@ -91,7 +105,7 @@ def b_mean_frame(df: pd.DataFrame) -> pd.DataFrame:
         for k in ("eps_level", "p_unknown", "seed", "case_id", "case_type", "tau")
         if k in b.columns
     ]
-    num = ["correct", "wrong", "acted", "turns", "cand_recall"]
+    num = ["correct", "wrong", "acted", "turns", "first_turn", "asked", "cand_recall"]
     m = b.groupby(keys, sort=False)[num].mean().reset_index()
     m["condition"] = "B-mean"
     return m
@@ -116,8 +130,7 @@ def label_frames(df: pd.DataFrame, b_dev: str) -> dict[str, dict[str, pd.DataFra
             "B-best": d[d.condition == best],
             "B-worst": d[d.condition == worst],
             "B-mean": bm[bm.eps_level == lvl],
-            "C": d[d.condition == "C"],
-            "D": d[d.condition == "D"],
+            **{k: d[d.condition == k] for k in ("C", "D", *LLM_LABELS)},
             "_names": pd.DataFrame({"best": [best], "worst": [worst]}),
         }
     return out
@@ -156,6 +169,7 @@ def main() -> None:
     smap = load_map()
     print(f"[analyze] {run_dir.name}: {len(df):,} dialogues")
     print(f"[analyze] CI method: {CI_METHOD}")
+    labels = [x for x in LABELS if x.startswith("B-") or x in set(df.condition)]
     summary: dict = {"run_id": run_dir.name, "ci_method": CI_METHOD, "b_dev": b_dev}
 
     frames = label_frames(df, b_dev)
@@ -163,10 +177,9 @@ def main() -> None:
 
     # ---- main table by noise level (pooled over p_unknown) and latency
     lat = pd.read_csv(run_dir / "latency.csv")
-    lat_ms = lat.groupby("condition").latency_ms.median()
     rows = []
     for lvl in EPS_ORDER:
-        for lab in LABELS:
+        for lab in labels:
             s = summarize(frames[lvl][lab])
             rows.append({"eps_true": lvl, "condition": lab, **{PRETTY[m]: s[m] for m in METRICS}})
     main_t = pd.DataFrame(rows).set_index(["eps_true", "condition"])
@@ -177,18 +190,27 @@ def main() -> None:
         "Metrics by world noise level (pooled over p\\_unknown, 20 seeds, 45 test cases).",
     )
     summary["main"] = {f"{i[0]}|{i[1]}": r.to_dict() for i, r in main_t.iterrows()}
+    by = lat.groupby("condition", sort=False)
     lat_t = pd.DataFrame(
-        {"median_ms": lat_ms, "p95_ms": lat.groupby("condition").latency_ms.quantile(0.95)}
+        {
+            "code_median_ms": by.code_ms.median(),
+            "llm_median_ms": by.llm_ms.median(),
+            "total_median_ms": by.latency_ms.median(),
+            "total_p95_ms": by.latency_ms.quantile(0.95),
+        }
     )
     write_table(
-        lat_t, out, "table_latency", "Processing latency per command (grounding + policy), ms."
+        lat_t,
+        out,
+        "table_latency",
+        "Processing time per command in ms (user answers instantly; LLM time as recorded).",
     )
     summary["latency_ms"] = lat_t.to_dict(orient="index")
 
     # ---- full cell table (eps x p_unknown)
     cell_rows = []
     for (lvl, pu), d in df.groupby(["eps_level", "p_unknown"], sort=False):
-        for cond in ["A", b_dev, "C", "D"]:
+        for cond in ["A", b_dev, *(x for x in ("C", "D", "E", "F") if x in labels)]:
             s = summarize(d[d.condition == cond])
             cell_rows.append(
                 {
@@ -204,7 +226,7 @@ def main() -> None:
     # ---- stratified by case type
     strat = []
     for lvl in EPS_ORDER:
-        for lab in LABELS:
+        for lab in labels:
             d = frames[lvl][lab]
             for ct in ("ambiguous", "clear", "no_match"):
                 x = d[d.case_type == ct]
@@ -236,14 +258,13 @@ def main() -> None:
             include_groups=False,
         )
     )
-    write_table(border, out, "table_b_orders", "All 24 fixed attribute orders (B).")
+    write_table(border, out, "table_b_orders", "All 6 fixed attribute orders (B).")
 
     # ---- paired comparisons
-    pairs = [("C", "A"), ("C", "B-dev"), ("C", "B-mean"), ("C", "B-best"), ("C", "D")]
     comp = []
     for lvl in EPS_ORDER:
         f = frames[lvl]
-        for x, y in pairs:
+        for x, y in (p for p in PAIRS if {*p} <= {*labels}):
             for metric, col, sub in (
                 ("goal_accuracy", "correct", "target"),
                 ("wrong_goal_rate", "wrong", "target"),
@@ -279,11 +300,14 @@ def main() -> None:
     )
     summary["paired"] = {"|".join(i): r.to_dict() for i, r in comp_t.iterrows()}
 
+    # ---- LLM behaviour
+    summary["llm"] = llm_tables(run_dir, df, out)
+
     # ---- H2: recovery when the user gave a wrong answer
     df["user_wrong"] = wrong_answer_flag(df, smap)
     h2 = []
     for lvl in EPS_ORDER:
-        for lab in ("C", "D", "B-dev"):
+        for lab in (x for x in ("C", "D", "B-dev", "E", "F") if x in labels):
             cond = b_dev if lab == "B-dev" else lab
             d = df[(df.eps_level == lvl) & (df.condition == cond) & (df.case_type != "no_match")]
             w = d[d.user_wrong == 1]
@@ -317,6 +341,45 @@ def main() -> None:
     print(f"[analyze] wrote {out}")
 
 
+def llm_tables(run_dir: Path, df: pd.DataFrame, out: Path) -> dict:
+    """Language understanding of each score source, and LLM usage per condition."""
+    g = pd.read_csv(run_dir / "grounding.csv", keep_default_na=False)
+    rows = []
+    for src, d in g.groupby("source", sort=False):
+        t, nm = d[d.case_type != "no_match"], d[d.case_type == "no_match"]
+        row = {"source": src, "target in candidates": t.target_is_candidate.mean()}
+        cand = t.candidates.str.split("|").map(set)
+        row["candidates = annotation"] = float((cand == t.annotated.str.split("|").map(set)).mean())
+        row["no-match detected"] = float((nm.status == "no_match").mean())
+        used = d[d.used == "llm"]
+        is_llm = src != "tfidf"
+        row["label correct"] = float((used.label == used.case_type).mean()) if len(used) else np.nan
+        row["first output valid"] = d.first_output_valid.mean() if is_llm else np.nan
+        row["calls per command"] = d.attempts.mean() if is_llm else np.nan
+        row["TF-IDF fallback"] = float((d.used == "tfidf_fallback").mean()) if is_llm else np.nan
+        row["LLM median ms"] = d.latency_ms.median() if is_llm else np.nan
+        rows.append(row)
+    gt = pd.DataFrame(rows).set_index("source")
+    write_table(gt, out, "table_grounding", "Command understanding on the test split.")
+    res: dict = {"grounding": gt.to_dict(orient="index")}
+    if "E" not in set(df.condition):
+        return res
+    use = []
+    for lab in LLM_LABELS:
+        d = df[df.condition == lab]
+        n_req = max(int(d.llm_requests.sum()), 1)
+        row = {"condition": lab, "requests per dialogue": d.llm_requests.mean()}
+        row["calls per dialogue"] = d.llm_calls.mean()
+        row["regeneration rate"] = float((d.llm_calls - d.llm_requests).sum() / n_req)
+        use.append({**row, "LLM failed": d.llm_failed.mean()})
+    ut = pd.DataFrame(use).set_index("condition")
+    write_table(ut, out, "table_llm_usage", "LLM calls per dialogue, all noise levels.")
+    f = df[df.condition == "F"]
+    asked = f.questions[f.questions != ""].str.split("|").explode()
+    attrs = asked.value_counts(normalize=True).to_dict()
+    return {**res, "usage": ut.to_dict(orient="index"), "f_question_attributes": attrs}
+
+
 def sweep_analysis(run_dir: Path, out: Path, b_dev: str) -> dict:
     sw = pd.read_csv(run_dir / "sweep.csv", keep_default_na=False)
     bm = b_mean_frame(sw)
@@ -325,6 +388,7 @@ def sweep_analysis(run_dir: Path, out: Path, b_dev: str) -> dict:
     groups = {
         "C": sw[sw.condition == "C"],
         "D": sw[sw.condition == "D"],
+        **({"E": sw[sw.condition == "E"]} if "E" in set(sw.condition) else {}),
         "B-dev": sw[sw.condition == b_dev],
         "B-mean": bm,
     }
@@ -387,9 +451,12 @@ def plot_sweep(cur: pd.DataFrame, out: Path) -> None:
         ("B-mean", plotstyle.COLORS["B"], "--"),
         ("B-dev", plotstyle.COLORS["B"], "-"),
         ("D", plotstyle.COLORS["D"], "-"),
+        ("E", plotstyle.COLORS["E"], "-"),
         ("C", plotstyle.COLORS["C"], "-"),
     ):
         c = cur[cur.condition == lab].sort_values("tau")
+        if c.empty:
+            continue
         ax.fill_between(c.turns, c.acc_lo, c.acc_hi, color=col, alpha=0.15, lw=0)
         mk, ms = ("s", 6) if lab == "B-dev" else ("o", 3)
         ax.plot(
@@ -411,7 +478,7 @@ def plot_sweep(cur: pd.DataFrame, out: Path) -> None:
     ax.text(
         0.01,
         0.01,
-        "thin lines: each of the 24 fixed orders; B-dev (squares) overlaps C",
+        "thin lines: each of the 6 fixed orders",
         transform=ax.transAxes,
         fontsize=6,
         color=plotstyle.TEXT2,
@@ -422,21 +489,22 @@ def plot_sweep(cur: pd.DataFrame, out: Path) -> None:
 def figures(out: Path, main_t: pd.DataFrame) -> None:
     plotstyle.setup()
     plt = plotstyle.plt
-    labs = ["A", "B-dev", "B-mean", "C", "D"]
+    present = set(main_t.index.get_level_values("condition"))
+    labs = [x for x in ("A", "B-dev", "B-mean", "C", "D", "E", "F") if x in present]
     cols = [plotstyle.COLORS[k[0]] for k in labs]
-    hatches = ["", "", "//", "", ""]
+    hatches = ["//" if x == "B-mean" else "" for x in labs]
     for metric, fname, ylab in (
         ("Acc.", "fig_accuracy_by_noise", "goal accuracy"),
         ("Wrong", "fig_wrong_by_noise", "wrong-goal rate"),
         ("Turns", "fig_turns_by_noise", "mean clarification turns"),
     ):
-        fig, ax = plt.subplots(figsize=(4.6, 2.8))
-        w = 0.15
+        fig, ax = plt.subplots(figsize=(6.4, 2.8))
+        w = 0.12
         x = np.arange(len(EPS_ORDER))
         for k, (lab, col, h) in enumerate(zip(labs, cols, hatches, strict=True)):
             vals = [main_t.loc[(lvl, lab), metric] for lvl in EPS_ORDER]
             ax.bar(
-                x + (k - 2) * w,
+                x + (k - 3) * w,
                 vals,
                 w * 0.9,
                 color=col,
@@ -447,7 +515,7 @@ def figures(out: Path, main_t: pd.DataFrame) -> None:
             )
         ax.set_xticks(x, [f"eps_true {v}" for v in ("0.0", "0.1", "0.2")])
         ax.set_ylabel(ylab)
-        ax.legend(fontsize=7, ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.18))
+        ax.legend(fontsize=7, ncol=7, loc="upper center", bbox_to_anchor=(0.5, 1.18))
         plotstyle.save(fig, out / fname)
 
 

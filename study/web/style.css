@@ -15,7 +15,7 @@ body { margin: 0; background: var(--bg); color: var(--text);
 .top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px;
   border-bottom: 1px solid var(--line); background: var(--surface); }
 .brand { font-weight: 600; }
-main { max-width: 860px; margin: 0 auto; padding: 16px; }
+main { max-width: 980px; margin: 0 auto; padding: 16px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 18px; margin-bottom: 16px; }
 h1 { font-size: 1.35rem; margin: 0 0 10px; }
@@ -30,14 +30,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--target); ou
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 input[type=text] { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--surface); color: var(--text); width: 100%; max-width: 320px; }
-.map { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 640px) { .map { grid-template-columns: 1fr; } }
-.map svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px;
+.map { overflow-x: auto; margin-bottom: 4px; }
+.map svg { display: block; width: 100%; min-width: 720px; height: auto; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); }
 .map .room { fill: var(--surface); stroke: var(--text2); stroke-width: 0.06; }
 .map .room.target { fill: var(--target); stroke: var(--target); }
-.map text { font-size: 0.62px; fill: var(--text); }
-.map .floorlabel { font-size: 0.9px; font-weight: 600; fill: var(--text2); }
+.map text { fill: var(--text); }
+.map .onTarget { fill: #191919; font-weight: 600; }
+.map .landmark { fill: var(--robot); stroke: var(--line); stroke-width: 0.05; }
+.map .lm { fill: var(--text2); }
+.map .wing { font-weight: 600; fill: var(--text2); }
 .chat { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .bubble { max-width: 85%; padding: 9px 12px; border-radius: 12px; }
 .bubble.robot { background: var(--robot); align-self: flex-start; }

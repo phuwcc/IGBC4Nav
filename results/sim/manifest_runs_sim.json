@@ -2,14 +2,14 @@
  "label": "simulation",
  "cases": [
   "t01",
-  "t04",
-  "t08",
-  "t13",
-  "t17",
+  "t12",
+  "t14",
   "t20",
+  "t23",
+  "t25",
   "t31",
-  "t33",
   "t36",
+  "t38",
   "t41"
  ],
  "executor": {
@@ -28,27 +28,27 @@
   }
  },
  "poses": "data/sim_poses.yaml",
+ "condition": "C",
+ "repeats": 2,
  "frozen_policy": {
-  "T": 0.0852,
   "eps": 0.03,
-  "tau": 0.8,
+  "tau": 0.55,
   "delta": 0.01
  },
  "notes": [
-  "undock: done",
-  "initial pose from Gazebo ground truth: (-0.353, -0.0, 3.135)",
-  "initial pose published at (-0.353, -0.0, 3.135)",
+  "initial pose from Gazebo ground truth: (-1.632, 5.611, -0.961)",
+  "initial pose published at (-1.632, 5.611, -0.961)",
   "amcl: 15 no-motion updates requested"
  ],
- "git_commit": "8730b2d796ff00cb75d9716f674575af29649ceb-dirty",
+ "git_commit": "d10bf9ddbe7924466e018627ef501cadd4efeb51-dirty",
  "summary": {
   "label": "simulation",
-  "n_cases": 10,
-  "goal_accuracy_target_cases": 1.0,
-  "n_goals_sent": 9,
+  "n_cases": 20,
+  "goal_accuracy_target_cases": 0.6666666666666666,
+  "n_goals_sent": 14,
   "nav_success_rate": 1.0,
-  "nav_duration_s_mean": 50.348888888888894,
-  "nav_duration_s_median": 48.31
+  "nav_duration_s_mean": 39.613571428571426,
+  "nav_duration_s_median": 42.11
  },
  "disclaimer": "Simulator results only. No real-robot run was performed."
 }

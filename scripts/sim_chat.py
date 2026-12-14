@@ -49,8 +49,9 @@ def main() -> None:
                     pub_ans.publish(String(data=input("YOU  : ")))
                     continue
                 e = ev.get("event")
-                if e == "grounded":
-                    print(f"       (candidates: {', '.join(ev['candidates']) or '-'})")
+                if e == "understood":
+                    names = ", ".join(ev["candidates"]) or "-"
+                    print(f"       (scores from {ev['source']}; candidates: {names})")
                 elif e == "unrecognised_answer":
                     print("ROBOT: Sorry, I did not understand. Please pick one of the options.")
                 elif e == "goal":
