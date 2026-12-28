@@ -1,8 +1,11 @@
 """TurtleBot 4 Ignition simulator + AMCL on a known map + Nav2 (use via scripts/sim_up.sh).
 
-    ros2 launch clarify_nav/ros/launch/sim.launch.py [world:=maze] [map:=/path/map.yaml]
+    ros2 launch clarify_nav/ros/launch/sim.launch.py [world:=office] [map:=/path/map.yaml]
         [gui:=true] [rviz:=false] [nav2_delay:=45.0] [render_engine:=ogre2]
-        [headless_rendering:=false]
+        [headless_rendering:=false] [mode:=localization|slam] [nav2_params:=<stock>]
+
+mode:=localization (default, used by scripts/sim_up.sh): AMCL on a known map.
+mode:=slam (scripts/field_up.sh scan): slam_toolbox builds the map while Nav2 drives; no map file.
 
 Differences from the stock turtlebot4_ignition.launch.py, all needed on this machine
 (see BLOCKERS.md B1):
@@ -27,10 +30,14 @@ from launch.actions import (
     SetEnvironmentVariable,
     TimerAction,
 )
-from launch.conditions import IfCondition, UnlessCondition
+from launch.conditions import IfCondition, LaunchConfigurationEquals, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+REPO = Path(__file__).resolve().parents[3]
+# furniture of the office world (scripts/build_office.py --models)
+MODELS = Path(os.environ.get("SIM_MODELS", Path.home() / ".cache/igbc4nav/gazebo_models"))
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -45,13 +52,21 @@ def generate_launch_description() -> LaunchDescription:
     engine = LaunchConfiguration("render_engine")
 
     args = [
-        DeclareLaunchArgument("world", default_value="maze"),
-        DeclareLaunchArgument("map", default_value=os.path.join(nav, "maps", "maze.yaml")),
+        DeclareLaunchArgument("world", default_value="office"),
+        DeclareLaunchArgument("map", default_value=str(REPO / "sim_world" / "office.yaml")),
         DeclareLaunchArgument("gui", default_value="true", description="open the Gazebo window"),
         DeclareLaunchArgument("rviz", default_value="false"),
         DeclareLaunchArgument("nav2_delay", default_value="45.0"),
         DeclareLaunchArgument("render_engine", default_value="ogre2"),
         DeclareLaunchArgument("headless_rendering", default_value="false"),
+        DeclareLaunchArgument(
+            "mode", default_value="localization", choices=["localization", "slam"]
+        ),
+        DeclareLaunchArgument(
+            "nav2_params",
+            default_value=os.path.join(nav, "config", "nav2.yaml"),
+            description="Nav2 parameter file (default: stock TurtleBot 4)",
+        ),
     ]
     env = [
         # as in ros_gz_sim/gz_sim.launch.py: lets the server find libign_ros2_control-system.so
@@ -70,6 +85,8 @@ def generate_launch_description() -> LaunchDescription:
             "IGN_GAZEBO_RESOURCE_PATH",
             os.pathsep.join(
                 [
+                    str(REPO / "sim_world"),
+                    str(MODELS),
                     os.path.join(tb4, "worlds"),
                     os.path.join(create_bringup, "worlds"),
                     str(Path(tb4_desc).parent),
@@ -139,22 +156,51 @@ def generate_launch_description() -> LaunchDescription:
     spawn = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(tb4, "launch", "turtlebot4_spawn.launch.py")),
         launch_arguments={
-            "rviz": LaunchConfiguration("rviz"),
-            "localization": "true",
+            "rviz": "false",  # started below with our own display config
+            "localization": "false",  # started below with our own AMCL parameters
             "slam": "false",
             "nav2": "false",
-            "map": LaunchConfiguration("map"),
         }.items(),
+    )
+    # listed before `spawn`, whose rviz:=false would otherwise also switch this one off
+    rviz = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        # top view of the map with the place names of scripts/sim_labels.py
+        arguments=["-d", str(REPO / "config" / "sim.rviz")],
+        parameters=[{"use_sim_time": True}],
+        output="screen",
+        condition=IfCondition(LaunchConfiguration("rviz")),
+    )
+    localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(nav, "launch", "localization.launch.py")),
+        launch_arguments={
+            "use_sim_time": "true",
+            "map": LaunchConfiguration("map"),
+            "params": str(REPO / "config" / "localization_sim.yaml"),
+        }.items(),
+        condition=LaunchConfigurationEquals("mode", "localization"),
+    )
+    # stock TurtleBot 4 SLAM, as on the robot (`ros2 launch turtlebot4_navigation slam.launch.py`)
+    slam = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(nav, "launch", "slam.launch.py")),
+        launch_arguments={"use_sim_time": "true"}.items(),
+        condition=LaunchConfigurationEquals("mode", "slam"),
     )
     nav2 = TimerAction(
         period=LaunchConfiguration("nav2_delay"),
         actions=[
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(os.path.join(nav, "launch", "nav2.launch.py")),
-                launch_arguments={"use_sim_time": "true"}.items(),
+                launch_arguments={
+                    "use_sim_time": "true",
+                    "params_file": LaunchConfiguration("nav2_params"),
+                }.items(),
             )
         ],
     )
     return LaunchDescription(
-        [*args, *env, server, server_egl, gui_client, clock_bridge, spawn, nav2]
+        [*args, *env, server, server_egl, gui_client, clock_bridge, rviz, localization, slam]
+        + [spawn, nav2]
     )

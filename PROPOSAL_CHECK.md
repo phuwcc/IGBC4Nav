@@ -68,9 +68,9 @@ dùng để chạy thêm một điều kiện đối chiếu."*
 | Bản đồ một tầng, TF-IDF và bí danh, softmax, hiệu chỉnh T, ECE | Xong |
 | IG, cập nhật Bayes, dưới ngưỡng thì "chưa giải quyết" | Xong |
 | A, B (6 thứ tự), C, D: 45 ca, 3 mức nhiễu, 20 seed, quét ngưỡng, bootstrap, McNemar | Xong, có kết quả |
-| LLM có schema, kiểm tra đầu ra, sinh lại, cache, quay về TF-IDF | Có code và unit test; LLM cục bộ đã chạy trên 40 ca dev, **chưa chạy trên tập test** |
-| E, F và hai ablation (bỏ kiểm tra, bỏ danh sách địa điểm) | Có code và unit test, **chưa có kết quả** |
+| LLM có schema, kiểm tra đầu ra, sinh lại, cache, quay về TF-IDF | Xong, chạy với Gemini (`gemini-3.5-flash-lite`) trên dev và test |
+| E, F và hai ablation (bỏ kiểm tra, bỏ danh sách địa điểm) | Xong, có kết quả |
 | LLM hiểu câu trả lời gõ tự do (demo, ROS node) | Có code và unit test, **chưa chạy với LLM thật** |
-| Nav2 trên bộ mô phỏng: 3 pose baseline, 10 ca | Xem `results/sim/` |
+| Nav2 trên bộ mô phỏng: 3 pose baseline, 10 ca | Chạy trong tòa nhà văn phòng mô phỏng 24 phòng; xem `results/sim/` |
 | Trang khảo sát, phân tích Wilcoxon | Xong; **chưa có người tham gia** |
 | TurtleBot4 thật | **Chưa chạy**; xem `REAL_ROBOT_TODO.md` |

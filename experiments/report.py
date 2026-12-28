@@ -65,11 +65,9 @@ def build(run_dir: Path) -> tuple[dict, dict]:
         usecols=["condition", "case_id", "case_type", "cand_recall"],
         keep_default_na=False,
     )
-    per_case = (
-        runs[(runs.condition == "C") & (runs.case_type != "no_match")]
-        .groupby("case_id")
-        .cand_recall.max()
-    )
+    c = runs[(runs.condition == "C") & (runs.case_type != "no_match")]
+    # keep_default_na=False reads cand_recall as text: "0.000000" == 0 is False
+    per_case = c.cand_recall.astype(float).groupby(c.case_id).max()
     v["n_target_cases"] = len(per_case)
     v["n_recall_miss"] = int((per_case == 0).sum())
     for key, row in s["main"].items():

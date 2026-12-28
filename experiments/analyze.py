@@ -166,6 +166,7 @@ def main() -> None:
     manifest = json.loads((run_dir / "manifest.json").read_text())
     b_dev = manifest["frozen_params"]["b_dev_order"]
     df = pd.read_csv(run_dir / "runs.csv", keep_default_na=False)
+    df["cand_recall"] = pd.to_numeric(df.cand_recall)  # empty for F, which has no candidate list
     smap = load_map()
     print(f"[analyze] {run_dir.name}: {len(df):,} dialogues")
     print(f"[analyze] CI method: {CI_METHOD}")

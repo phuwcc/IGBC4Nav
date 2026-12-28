@@ -1,0 +1,30 @@
+\section{Kết luận và hướng phát triển}
+\label{sec:ketluan}
+
+\subsection{Kết luận}
+Đề tài đã xây dựng một hệ thống giúp TurtleBot~4 làm rõ đích đến trước khi di chuyển, và đánh giá nó theo hai công trình CLARA và Ask-to-Act. Trả lời cho ba câu hỏi ban đầu:
+\begin{itemize}
+  \item \textbf{Khi nào nên hỏi?} Khi còn từ hai đích hợp lý trở lên. Cách này đưa tỷ lệ đi sai từ 50,0\% (LLM chọn ngay) xuống 9,8\%, với 0,80 câu hỏi mỗi lệnh. Robot cũng nên được phép \emph{không đi} khi hỏi xong vẫn chưa chắc: nhờ vậy, tỷ lệ đi sai chưa bằng một nửa so với hai bản cài lại Ask-to-Act.
+  \item \textbf{Nên hỏi gì?} Hỏi theo IG đạt mức của thứ tự cố định tốt nhất mà không cần biết trước thứ tự đó. Tuy nhiên, chưa có bằng chứng rõ ràng rằng IG hỏi ít hơn (H1).
+  \item \textbf{Dùng câu trả lời ra sao?} Với tối đa hai câu hỏi, cập nhật Bayes và lọc cứng cho kết quả như nhau (H2 không được xác nhận).
+\end{itemize}
+Cảm nhận của người dùng (H3) chưa được kiểm chứng. Trong mô phỏng, hệ thống chạy trọn vẹn từ câu lệnh đến khi robot tới nơi, kể cả trên bản đồ do robot tự quét.
+
+\subsection{Hạn chế}
+\label{sec:hanche}
+\begin{itemize}
+  \item \textbf{Người dùng là mô phỏng.} Họ trả lời sai theo đúng dạng mà mô hình Bayes giả định. Người thật có thể sai theo cách khác.
+  \item \textbf{Dữ liệu nhỏ và cùng nguồn.} Tập test có 45 lệnh. Bản đồ, tên gọi khác và bộ lệnh đều do nhóm soạn bằng công cụ của dự án, không có người gán nhãn độc lập.
+  \item \textbf{Bản đồ có lợi cho IG,} vì thuộc tính phân biệt tốt nhất được thiết kế khác nhau giữa các nhóm phòng.
+  \item \textbf{So sánh với hai bài báo chỉ là phân tích bổ sung,} dùng bản cài lại có điều chỉnh và thực hiện sau khi đã biết kết quả của A--F.
+  \item \textbf{Xác suất chưa được hiệu chỉnh tốt.} Nhiệt độ $T$ nằm ở biên của khoảng tìm kiếm.
+  \item \textbf{Chưa chạy trên robot thật.} Trong mô phỏng, 3/18 lượt với bản đồ có sẵn thất bại do điều hướng; phần bản đồ tự quét mới có một lượt chạy.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\begin{enumerate}
+  \item Thêm câu xác nhận trước khi đi và cho phép ba lượt hỏi, để Bayes có cơ hội sửa câu trả lời sai; đánh giá trên một tập test mới.
+  \item Thực hiện khảo sát để kiểm chứng H3 và đo tỷ lệ trả lời sai của người thật.
+  \item Lặp lại quy trình tự quét trên TurtleBot~4 thật.
+  \item Thử với nhiều bản đồ và với lệnh do người ngoài nhóm viết, gồm cả tiếng Việt và giọng nói.
+\end{enumerate}

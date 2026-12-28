@@ -1,0 +1,5 @@
+sigma: 0.0
+tau:
+  AtA-prune: 0.05
+  AtA-rerun: 0.05
+source_sha256: 51d33872ab6dd475a4d9e6b27cc4c28486abc011ec540bc5a802ccc7e3319dfb

@@ -1,14 +1,16 @@
 grounding:
   min_match: 0.5
   T: 0.02
-llm_grounding: {}
+llm_grounding:
+  min_match: 0.55
+  T: 5.0
 policy:
   eps: 0.03
   tau: 0.55
   delta: 0.01
 b_dev_order: B:landmark-area-type
-llm_recorded: false
-llm_model: Qwen3-4B-Instruct-2507-Q4_K_M
+llm_recorded: true
+llm_model: gemini-3.5-flash-lite
 llm_prompt_sha256: d7e78182e0c63859c65bf185b5ded93c6188a1e304162b32ba26cdb37f9c15cf
 dev_results_sha256: ab20b2428654c9e0a26780beb4e3e0ea4285e68b18167032d73d7f7f3050cc90
 dev_results_files:
@@ -16,5 +18,5 @@ dev_results_files:
 - results/calibration/dev_b_orders.csv
 dev_cases_sha256: 343bff769af286a4e447482f946dd66c96ecae0bcf57a1f45cf4b1ec713f0d1d
 map_sha256: eeb48559001086427d639aa00f555c597d118fd77dc1a18e1bee56f779bd19c8
-base_config_hash: 4ba384eba18d6c34
+base_config_hash: b7ae255a1aa3aad5
 note: Tuned on dev only by experiments/calibrate.py. Do not edit by hand.

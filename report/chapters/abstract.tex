@@ -1,0 +1,7 @@
+Khi một lệnh như ``đưa tôi đến phòng họp'' khớp với nhiều phòng, robot cần biết khi nào nên hỏi lại, hỏi gì và dùng câu trả lời ra sao. Báo cáo trình bày một hệ thống làm rõ đích đến cho TurtleBot~4. Mô hình ngôn ngữ lớn chấm điểm mức phù hợp của từng địa điểm. Từ các điểm đó, chương trình tính xác suất của mỗi đích, chọn câu hỏi có Information Gain lớn nhất, cập nhật bằng quy tắc Bayes và chỉ cho robot đi khi đủ chắc chắn.
+
+Hệ thống được đánh giá trên 45 lệnh với người dùng mô phỏng có thể trả lời sai, dựa trên chỉ số và ý tưởng của hai công trình CLARA và Ask-to-Act. Khi xác suất trả lời sai là 10\%, robot đi đúng 80,8\% và đi sai 9,8\% số lệnh có đích, với trung bình 0,80 câu hỏi mỗi lệnh. Nếu không hỏi mà chọn ngay đích có điểm cao nhất, robot đi sai 50\%. So với hai bản cài lại Ask-to-Act, tỷ lệ đi đúng không khác rõ ràng, nhưng tỷ lệ đi sai giảm từ 22,0\% xuống 9,8\%.
+
+Hai giả thuyết chính không được dữ liệu ủng hộ: Information Gain không hỏi ít hơn một cách rõ ràng so với thứ tự hỏi cố định, và cập nhật Bayes không tốt hơn lọc cứng khi robot chỉ được hỏi tối đa hai câu.
+
+Trong mô phỏng Gazebo với bản đồ có sẵn, robot chọn đúng phòng ở cả 18 lượt có đích và đến nơi ở 15 lượt. Khi dùng bản đồ do robot tự quét, robot hoàn thành cả năm lệnh thử. Hệ thống chưa chạy trên robot thật.

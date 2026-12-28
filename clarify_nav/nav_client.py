@@ -62,6 +62,14 @@ def yaw_to_quaternion(yaw: float) -> tuple[float, float, float, float]:
     return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
 
 
+def action_topic(namespace: str, action_name: str) -> str:
+    """Resolve ``action_name`` under ``namespace`` when ``action_name`` is relative."""
+    ns = namespace.strip("/")
+    if not ns or action_name.startswith("/"):
+        return action_name
+    return f"/{ns}/{action_name}"
+
+
 #: action_msgs/GoalStatus codes -> our status strings
 _STATUS = {4: "succeeded", 5: "canceled", 6: "aborted"}
 
@@ -82,16 +90,18 @@ class Nav2Executor:
         self._rclpy = rclpy
         self._msg = NavigateToPose
         self._own_node = node is None
+        ns = params.namespace.strip("/")
         if self._own_node:
             if not rclpy.ok():
                 rclpy.init()
             node = rclpy.create_node(
                 "clarify_nav_executor",
-                namespace=params.namespace or "",
+                namespace=f"/{ns}" if ns else "",
                 parameter_overrides=[Parameter("use_sim_time", value=params.use_sim_time)],
             )
         self.node = node
-        self._client = ActionClient(node, NavigateToPose, params.action_name)
+        self.action_name = action_topic(params.namespace, params.action_name)
+        self._client = ActionClient(node, NavigateToPose, self.action_name)
 
     def _spin_until(self, future: object, timeout: float) -> bool:
         end = time.monotonic() + timeout

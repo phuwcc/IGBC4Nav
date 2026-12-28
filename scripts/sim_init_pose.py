@@ -19,7 +19,7 @@ from experiments.run_sim import gazebo_pose, prepare_sim
 
 
 def main() -> None:
-    world = sys.argv[1] if len(sys.argv) > 1 else "maze"
+    world = sys.argv[1] if len(sys.argv) > 1 else "office"
     deadline = time.monotonic() + (float(sys.argv[2]) if len(sys.argv) > 2 else 300.0)
     rclpy.init()
     node = rclpy.create_node("sim_init_pose_wait")

@@ -3,6 +3,18 @@
 Goal: the real-robot phase is a **configuration change plus a short run**, not new code.
 `sim` and `real` use the same `Nav2Executor`; only `config/executor_real.yaml` differs.
 
+## 0. Rehearsed in simulation
+`scripts/field.sh` (README, "Field run") goes through steps 1, 2 and 6 below in the simulated
+office: SLAM scan of the corridors, rooms tagged with AMCL on the saved map, semantic map checked
+on the scanned map, AMCL from the dock pose, the ROS node with live LLM calls. On the robot the same programs take `--real` (wall time, no
+ground truth). The robot's own launch files replace `scripts/field_up.sh`:
+`ros2 launch turtlebot4_navigation slam.launch.py` and
+`ros2 launch turtlebot4_navigation nav2.launch.py params_file:=config/nav2_field.yaml`.
+In `field_scan.py` and `field_teach.py` the route is a list of goals from the simulated floor plan.
+On the real floor the operator drives with the joystick: first the corridors with SLAM (tag `dock`
+while docked and `pre_dock` after undocking, then `map_saver_cli`), then, with localization on the
+saved map, into each room to run `python -m experiments.field_tag <id>`.
+
 ## 1. Map of the real floor
 - [ ] Build the map on the robot (SLAM) and save `maps/real_floor.yaml` + `.pgm`
       (e.g. `ros2 launch turtlebot4_navigation slam.launch.py`, then
@@ -27,7 +39,8 @@ Goal: the real-robot phase is a **configuration change plus a short run**, not n
 - [ ] `use_sim_time: false` (already set in `config/executor_real.yaml`).
 
 ## 4. Executor = real
-- [ ] `python -m clarify_nav.ros.clarify_node --ros-args -p executor_config:=config/executor_real.yaml -p use_sim_time:=false -p poses:=data/real_poses.yaml`
+- [ ] Interactive chat on the real robot: `scripts/real_chat.sh` (sets `SIM_NET=0`, `use_sim_time:=false`, `executor_config:=config/executor_real.yaml`, and uses `data/real_poses.yaml` if present; override with `POSES=data/field_poses.yaml scripts/real_chat.sh`).
+- [ ] Or launch the node standalone: `SIM_NET=0` + `python -m clarify_nav.ros.clarify_node --ros-args -p executor_config:=config/executor_real.yaml -p use_sim_time:=false -p poses:=data/real_poses.yaml`
       (or `ros2 launch clarify_nav/ros/launch/clarify_node.launch.py executor_config:=... use_sim_time:=false`).
 - [ ] `experiments/run_sim.py` can be reused with `--executor config/executor_real.yaml`, but its
       rows are labelled "simulation": add a `--label real` flag only when the run is genuinely real,

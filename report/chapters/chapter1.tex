@@ -1,0 +1,30 @@
+\section{Giới thiệu đề tài}
+\label{sec:gioithieu}
+
+\subsection{Đặt vấn đề}
+Người dùng nói ``take me to the meeting room'', nhưng tòa nhà có bốn phòng họp. Dù điều hướng chính xác, robot vẫn có thể đưa người dùng đến sai phòng vì hiểu sai ý định. Ngược lại, nếu lệnh nào cũng hỏi lại, robot làm mất thời gian và gây phiền.
+
+Đề tài trả lời ba câu hỏi:
+\begin{itemize}
+  \item \textbf{Khi nào} robot nên hỏi lại?
+  \item Nên \textbf{hỏi gì} để làm rõ nhanh nhất?
+  \item \textbf{Dùng câu trả lời} ra sao, khi người dùng có thể trả lời sai?
+\end{itemize}
+
+\subsection{Giả thuyết}
+\begin{itemize}
+  \item \textbf{H1.} Ở cùng độ chính xác, chọn câu hỏi theo Information Gain (IG) cần ít câu hỏi hơn hỏi theo thứ tự cố định.
+  \item \textbf{H2.} Khi câu trả lời có thể sai, cập nhật Bayes tìm đúng đích tốt hơn lọc cứng.
+  \item \textbf{H3.} Người dùng thấy cách hỏi theo IG ít phiền và hiệu quả hơn thứ tự cố định.
+\end{itemize}
+
+\subsection{Nội dung thực hiện}
+\begin{enumerate}
+  \item Xây dựng hệ thống làm rõ đích đến, kết hợp mô hình ngôn ngữ lớn (LLM) với cách chọn câu hỏi theo IG.
+  \item Xây dựng bộ đánh giá dựa trên CLARA~\cite{park2024clara} và Ask-to-Act~\cite{ogbadu2026asktoact}: dùng chỉ số của hai bài và cài lại ý tưởng của họ để so sánh trên cùng dữ liệu.
+  \item Thí nghiệm với người dùng mô phỏng có thể trả lời sai hoặc ``không biết''.
+  \item Chạy toàn bộ hệ thống, từ câu lệnh đến khi robot tới nơi, trong một văn phòng mô phỏng 24 địa điểm, kể cả trên bản đồ do robot tự quét.
+\end{enumerate}
+
+\subsection{Phạm vi}
+Môi trường là một tầng nhà với 24 địa điểm. Lệnh là văn bản tiếng Anh. Robot hỏi tối đa hai câu cho mỗi lệnh. Đề tài không huấn luyện mô hình mới và chưa thử trên robot thật.

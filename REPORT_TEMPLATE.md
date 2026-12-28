@@ -130,6 +130,9 @@ E minus C at mid noise (what the LLM adds to understanding): accuracy
 {{paired.mid.E-C.goal_accuracy.diff:+.3f}} [{{paired.mid.E-C.goal_accuracy.ci_lo:+.3f}},
 {{paired.mid.E-C.goal_accuracy.ci_hi:+.3f}}], wrong goals {{paired.mid.E-C.wrong_goal_rate.diff:+.3f}}
 [{{paired.mid.E-C.wrong_goal_rate.ci_lo:+.3f}}, {{paired.mid.E-C.wrong_goal_rate.ci_hi:+.3f}}].
+If users know official room names, E minus `F-names` is {{paired.mid.E-F-names.goal_accuracy.diff:+.3f}}
+[{{paired.mid.E-F-names.goal_accuracy.ci_lo:+.3f}}, {{paired.mid.E-F-names.goal_accuracy.ci_hi:+.3f}}] in accuracy, so
+any gain of E over F has to be read with that assumption in mind.
 E minus F (what the belief and IG add): accuracy {{paired.mid.E-F.goal_accuracy.diff:+.3f}}
 [{{paired.mid.E-F.goal_accuracy.ci_lo:+.3f}}, {{paired.mid.E-F.goal_accuracy.ci_hi:+.3f}}], wrong goals
 {{paired.mid.E-F.wrong_goal_rate.diff:+.3f}} [{{paired.mid.E-F.wrong_goal_rate.ci_lo:+.3f}},
@@ -146,8 +149,10 @@ The user answers instantly; LLM time is the recorded latency of the calls.
 {{table:latency}}
 
 ### 4.8 Nav2 in the simulator
-TurtleBot 4 in Ignition Gazebo (maze world) with AMCL. Goal poses are free-space **placeholders**, so
-this tests that goals are executed, not that the rooms are right. **No real robot was used.**
+TurtleBot 4 in Ignition Gazebo with AMCL, in a furnished office floor (36 x 22 m) built for this project
+with the 24 places of the semantic map. Each goal is 1.05 m inside the door of its room. The Nav2 map is
+drawn from the same plan as the world, so it is more exact than a map recorded by a robot.
+**No real robot was used.**
 
 Baseline, three fixed goals without dialogue:
 
@@ -158,6 +163,9 @@ Ten fixed test cases without answer noise, run {{sim.repeats}} times through con
 {{sim.nav_duration_s_mean:.1f}} s per goal, goal accuracy {{sim.goal_accuracy_target_cases:.2f}}.
 
 {{table:sim}}
+
+A correct goal only means that the dialogue chose the right room. Runs that ended in `timeout` or `aborted` did
+not arrive: the Nav2 controller stopped making progress in a corridor (see `BLOCKERS.md`, B0b).
 
 ### 4.9 H3 — online study
 The page, the decision trees for B and C and the analysis are ready. **No participant data has been

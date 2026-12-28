@@ -3,7 +3,7 @@ import math
 import pytest
 
 from clarify_nav.config import ExecutorParams
-from clarify_nav.nav_client import FakeExecutor, make_executor, yaw_to_quaternion
+from clarify_nav.nav_client import FakeExecutor, action_topic, make_executor, yaw_to_quaternion
 from clarify_nav.semantic_map import Pose2D
 
 
@@ -22,6 +22,14 @@ def test_quaternion():
 def test_unknown_kind():
     with pytest.raises(ValueError):
         make_executor(ExecutorParams(kind="teleport"))
+
+
+def test_action_topic_namespace():
+    assert action_topic("", "navigate_to_pose") == "navigate_to_pose"
+    assert action_topic("/", "navigate_to_pose") == "navigate_to_pose"
+    assert action_topic("/robot1", "navigate_to_pose") == "/robot1/navigate_to_pose"
+    assert action_topic("robot1/", "navigate_to_pose") == "/robot1/navigate_to_pose"
+    assert action_topic("/robot1", "/other/navigate_to_pose") == "/other/navigate_to_pose"
 
 
 def test_package_imports_without_ros():

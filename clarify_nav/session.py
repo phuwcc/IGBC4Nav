@@ -17,10 +17,13 @@ from .semantic_map import SemanticMap
 class Session:
     """Runs dialogues for one condition. If the LLM is unreachable, TF-IDF takes over."""
 
-    def __init__(self, cfg: Config, smap: SemanticMap, cond: Condition) -> None:
+    def __init__(
+        self, cfg: Config, smap: SemanticMap, cond: Condition, llm_cache: str | None = None
+    ) -> None:
         self.cfg, self.smap, self.cond = cfg, smap, cond
         self.uses_llm = cond.selector == "llm" or cond.source.startswith("llm")
-        self.client = LLMClient(cfg.llm) if self.uses_llm else None
+        # llm_cache: record this session's responses in their own file (default: the shared cache)
+        self.client = LLMClient(cfg.llm, cache_path=llm_cache) if self.uses_llm else None
         self.grounders = Grounders(smap, cfg, self.client)
 
     def run(self, command: str, answer_fn: AnswerFn) -> DialogueResult:

@@ -8,8 +8,10 @@ PATTERNS=(
   '^ign gazebo '
   '^ruby /usr/bin/ign gazebo '
   '^/opt/ros/humble/lib/'
+  '^/usr/bin/python3 /opt/ros/humble/lib/'
   '^[^ ]*python[0-9.]* -m clarify_nav\.ros\.clarify_node'
   '^[^ ]*python[0-9.]* scripts/sim_chat\.py'
+  '^[^ ]*python[0-9.]* scripts/sim_labels\.py'
 )
 for sig in TERM KILL; do
   for p in "${PATTERNS[@]}"; do pkill "-$sig" -f "$p" 2>/dev/null; done

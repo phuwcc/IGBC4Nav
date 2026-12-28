@@ -22,6 +22,6 @@ policy:
   eps: 0.1                # (dev) answer-noise of the MODEL; always > 0
   max_turns: 2
   split_min: 0.05
-llm: config/llm_local.yaml   # or config/llm_anthropic.yaml
+llm: config/llm_gemini.yaml   # or config/llm_local.yaml, config/llm_anthropic.yaml
 executor:
   kind: fake

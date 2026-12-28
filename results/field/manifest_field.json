@@ -1,0 +1,45 @@
+{
+ "label": "simulation (field: scanned map)",
+ "map": "maps/field_office.yaml",
+ "poses": "data/field_poses.yaml",
+ "executor": "config/executor_field.yaml",
+ "condition": "E",
+ "llm_model": "gemini-3.5-flash-lite",
+ "commands": [
+  [
+   "take me to the meeting room",
+   "meeting_room_d"
+  ],
+  [
+   "I need to find a restroom",
+   "restroom_2"
+  ],
+  [
+   "can you bring me to the library",
+   "library"
+  ],
+  [
+   "I have to print some documents",
+   "printer_room_1"
+  ],
+  [
+   "go to the lab please",
+   "vision_lab"
+  ]
+ ],
+ "notes": [
+  "initial pose (-0.0, 0.01, 0.0); undock succeeded"
+ ],
+ "return": "pre-dock succeeded, dock succeeded (is_docked=True)",
+ "git_commit": "16d8b9cd3c3bde34f89a82dfd2d9bc539f335e09-dirty",
+ "summary": {
+  "n_commands": 5,
+  "dialogue_correct": 5,
+  "nav_succeeded": 5,
+  "in_target_room": 5,
+  "turns_mean": 1.0,
+  "nav_duration_s_mean": 152.726,
+  "loc_err_m_max": 0.122
+ },
+ "disclaimer": "Simulator run following the real-robot steps. No real robot was used."
+}

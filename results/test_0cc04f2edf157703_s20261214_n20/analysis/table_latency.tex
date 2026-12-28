@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small
+\caption{Processing time per command in ms (user answers instantly; LLM time as recorded).}
+\begin{tabular}{lrrrr}
+\toprule
+condition & code\_median\_ms & llm\_median\_ms & total\_median\_ms & total\_p95\_ms \\
+\midrule
+A & 0.436 & 0.000 & 0.436 & 0.780 \\
+B:landmark-area-type & 0.523 & 0.000 & 0.523 & 0.870 \\
+C & 0.543 & 0.000 & 0.543 & 0.879 \\
+D & 0.521 & 0.000 & 0.521 & 0.845 \\
+E & 0.204 & 2219.710 & 2219.839 & 6061.914 \\
+E-nocheck & 0.217 & 2219.710 & 2219.852 & 6061.924 \\
+E-nolist & 0.125 & 3348.631 & 3348.736 & 9267.689 \\
+F & 0.292 & 3997.891 & 3998.194 & 7385.766 \\
+F-names & 0.295 & 3997.891 & 3998.191 & 7385.761 \\
+\bottomrule
+\end{tabular}
+\end{table}

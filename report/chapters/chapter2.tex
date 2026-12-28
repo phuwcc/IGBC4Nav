@@ -1,0 +1,66 @@
+\section{Cơ sở lý thuyết và nghiên cứu liên quan}
+\label{sec:lythuyet}
+
+\subsection{Entropy và Information Gain}
+Gọi $p_i$ là xác suất để địa điểm $i$ là đích người dùng muốn; tập các $p_i$ là \emph{niềm tin} của robot. Entropy đo mức chưa chắc chắn của niềm tin:
+\begin{equation}
+H(p) = -\sum_i p_i \log_2 p_i .
+\end{equation}
+Với câu hỏi $q$ có tập câu trả lời $A_q$, IG là lượng entropy giảm đi trung bình sau khi nghe câu trả lời:
+\begin{equation}
+\mathrm{IG}(q) = H(p) - \sum_{a \in A_q} p(a \mid q)\, H\big(p(\cdot \mid a, q)\big).
+\label{eq:ig}
+\end{equation}
+Câu hỏi có IG lớn là câu chia các ứng viên thành những nhóm nhỏ và đều nhau. Deits và cộng sự~\cite{deits2013clarifying} đã dùng tiêu chí thông tin để chọn câu hỏi trong hội thoại người--robot.
+
+\subsection{Cập nhật Bayes và lọc cứng}
+Sau câu trả lời $a$, quy tắc Bayes cho $p_i' \propto P(a \mid i, q)\,p_i$. Có hai cách dùng câu trả lời:
+\begin{itemize}
+  \item \textbf{Lọc cứng} coi câu trả lời luôn đúng và loại mọi ứng viên không khớp. Chỉ một câu trả lời nhầm là mất đích đúng.
+  \item \textbf{Bayes có nhiễu} cho phép người dùng trả lời sai với xác suất $\varepsilon$. Ứng viên không khớp chỉ bị giảm xác suất, nên về nguyên tắc còn có thể phục hồi.
+\end{itemize}
+
+\subsection{CLARA}
+CLARA~\cite{park2024clara} phân loại lệnh thành \emph{rõ}, \emph{mơ hồ} hoặc \emph{không khả thi}, theo các bước:
+\begin{enumerate}
+  \item Cho LLM sinh hành động 15 lần, mỗi lần đổi ví dụ mẫu và xáo trộn mô tả môi trường. Các kết quả càng khác nhau, độ bất định $\sigma$ càng lớn.
+  \item Lệnh có $\sigma$ không vượt ngưỡng được coi là rõ. Ngưỡng là phân vị 80\% của $\sigma$ trên các lệnh rõ.
+  \item Với lệnh bất định, LLM tự kiểm tra tính khả thi. Nếu lệnh khả thi nhưng mơ hồ, LLM viết câu hỏi cho người dùng.
+\end{enumerate}
+Phương pháp được đánh giá trên bộ dữ liệu SaGC, trong mô phỏng gắp--đặt và trên robot thật.
+
+\subsection{Ask-to-Act}
+Ask-to-Act~\cite{ogbadu2026asktoact} coi hỏi lại là một quyết định có chi phí. Robot chỉ hỏi khi hai hành động đứng đầu có xác suất gần nhau, tức $m = p_{(1)} - p_{(2)} < \tau$. Ngưỡng $\tau$ được chọn để cực đại
+\begin{equation}
+J(\tau) = \mathrm{Acc}(\tau) - \lambda\,\mathrm{Q/E}(\tau), \qquad \lambda = 0{,}02,
+\label{eq:j}
+\end{equation}
+với Acc là độ chính xác và Q/E là số câu hỏi trung bình mỗi lượt. Robot hỏi tối đa một câu rồi luôn hành động. Câu trả lời được dùng theo một trong hai cách: loại ứng viên không khớp (\emph{pruning}), hoặc nối vào lệnh rồi chạy lại mô hình (\emph{append-and-rerun}).
+
+Trên SCOUT++, bản chỉ dùng văn bản tăng độ chính xác từ 0,8225 lên 0,8308 khi hỏi ở 23,5\% số lượt. Thí nghiệm của bài báo giả định người dùng luôn trả lời đúng, và các tác giả nêu đây là một hạn chế.
+
+\subsection{Vị trí của đề tài}
+Hai công trình trên tập trung vào việc \emph{khi nào} nên hỏi. Đề tài xét thêm hai điểm: chọn \emph{hỏi gì} theo IG, và xử lý câu trả lời sai (Bảng~\ref{tab:sosanh}). Đề tài cùng quan điểm với Tellex và cộng sự~\cite{tellex2014asking} rằng robot nên chủ động nhờ con người khi gặp khó khăn.
+
+\begin{table}[H]
+\centering\small
+\caption{So sánh thiết kế của CLARA, Ask-to-Act và đề tài.}
+\label{tab:sosanh}
+\begin{tabularx}{\textwidth}{l*{3}{>{\raggedright\arraybackslash}X}}
+\toprule
+ & CLARA & Ask-to-Act & Đề tài \\
+\midrule
+Bài toán & Lệnh cho robot nấu ăn, dọn dẹp, mát-xa; gắp--đặt & Dự đoán nhãn hành động & Chọn đích điều hướng \\
+\addlinespace
+Khi nào hỏi & 15 mẫu LLM bất đồng & Hai xác suất đầu gần nhau & Xác suất cao nhất dưới ngưỡng \\
+\addlinespace
+Hỏi gì & LLM tự viết & Luật theo cặp dễ nhầm & Thuộc tính có IG lớn nhất \\
+\addlinespace
+Dùng câu trả lời & Nối vào prompt & Loại ứng viên hoặc chạy lại & Cập nhật Bayes \\
+\addlinespace
+Câu trả lời sai & Không xét & Không xét & Có mô hình, xác suất $\varepsilon$ \\
+\addlinespace
+Vẫn chưa chắc chắn & Hỏi tiếp & Vẫn hành động & Không đi, báo ``chưa giải quyết'' \\
+\bottomrule
+\end{tabularx}
+\end{table}

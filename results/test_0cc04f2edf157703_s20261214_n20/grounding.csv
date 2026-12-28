@@ -1,0 +1,181 @@
+source,case_id,case_type,used,status,label,attempts,first_output_valid,errors,latency_ms,target_is_candidate,candidates,annotated
+tfidf,t01,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t02,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t03,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t04,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_b|meeting_room_d|meeting_room_a|meeting_room_c,meeting_room_b|meeting_room_d
+tfidf,t05,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c
+tfidf,t06,ambiguous,tfidf,no_match,,0,1,,0.000000,0,,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t07,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t08,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t09,ambiguous,tfidf,ok,,0,1,,0.000000,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+tfidf,t10,ambiguous,tfidf,ok,,0,1,,0.000000,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+tfidf,t11,ambiguous,tfidf,no_match,,0,1,,0.000000,0,,printer_room_1|printer_room_2
+tfidf,t12,ambiguous,tfidf,ok,,0,1,,0.000000,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+tfidf,t13,ambiguous,tfidf,ok,,0,1,,0.000000,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+tfidf,t14,ambiguous,tfidf,ok,,0,1,,0.000000,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+tfidf,t15,ambiguous,tfidf,ok,,0,1,,0.000000,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+tfidf,t16,ambiguous,tfidf,ok,,0,1,,0.000000,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+tfidf,t17,ambiguous,tfidf,ok,,0,1,,0.000000,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+tfidf,t18,ambiguous,tfidf,ok,,0,1,,0.000000,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2
+tfidf,t19,ambiguous,tfidf,ok,,0,1,,0.000000,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+tfidf,t20,ambiguous,tfidf,ok,,0,1,,0.000000,1,robotics_lab|electronics_lab|vision_lab,robotics_lab|electronics_lab
+tfidf,t21,ambiguous,tfidf,ok,,0,1,,0.000000,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+tfidf,t22,ambiguous,tfidf,ok,,0,1,,0.000000,1,robotics_lab|vision_lab|electronics_lab,vision_lab|robotics_lab
+tfidf,t23,ambiguous,tfidf,ok,,0,1,,0.000000,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+tfidf,t24,ambiguous,tfidf,ok,,0,1,,0.000000,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+tfidf,t25,ambiguous,tfidf,ok,,0,1,,0.000000,1,quiet_room|phone_booth,phone_booth|quiet_room
+tfidf,t26,ambiguous,tfidf,no_match,,0,1,,0.000000,0,,cafeteria|staff_lounge
+tfidf,t27,ambiguous,tfidf,ok,,0,1,,0.000000,1,cafeteria|staff_lounge,cafeteria|staff_lounge
+tfidf,t28,ambiguous,tfidf,ok,,0,1,,0.000000,0,reception_desk,meeting_room_a|mail_room
+tfidf,t29,ambiguous,tfidf,ok,,0,1,,0.000000,1,it_helpdesk|phone_booth|meeting_room_b|meeting_room_d|electronics_lab,it_helpdesk|phone_booth
+tfidf,t30,ambiguous,tfidf,ok,,0,1,,0.000000,1,library|director_office|reception_desk|mail_room|first_aid_room,director_office|library
+tfidf,t31,clear,tfidf,ok,,0,1,,0.000000,1,library,library
+tfidf,t32,clear,tfidf,ok,,0,1,,0.000000,1,director_office,director_office
+tfidf,t33,clear,tfidf,ok,,0,1,,0.000000,1,meeting_room_b,meeting_room_b
+tfidf,t34,clear,tfidf,ok,,0,1,,0.000000,1,vision_lab,vision_lab
+tfidf,t35,clear,tfidf,ok,,0,1,,0.000000,1,cafeteria,cafeteria
+tfidf,t36,clear,tfidf,no_match,,0,1,,0.000000,0,,first_aid_room
+tfidf,t37,clear,tfidf,ok,,0,1,,0.000000,1,electronics_lab|robotics_lab|vision_lab,electronics_lab
+tfidf,t38,clear,tfidf,no_match,,0,1,,0.000000,0,,it_helpdesk
+tfidf,t39,clear,tfidf,ok,,0,1,,0.000000,1,restroom_3,restroom_3
+tfidf,t40,clear,tfidf,ok,,0,1,,0.000000,1,hr_office,hr_office
+tfidf,t41,no_match,tfidf,no_match,,0,1,,0.000000,0,,
+tfidf,t42,no_match,tfidf,no_match,,0,1,,0.000000,0,,
+tfidf,t43,no_match,tfidf,no_match,,0,1,,0.000000,0,,
+tfidf,t44,no_match,tfidf,no_match,,0,1,,0.000000,0,,
+tfidf,t45,no_match,tfidf,no_match,,0,1,,0.000000,0,,
+llm,t01,ambiguous,llm,ok,ambiguous,1,1,,2148.970976,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t02,ambiguous,llm,ok,ambiguous,1,1,,2221.222431,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t03,ambiguous,llm,ok,ambiguous,1,1,,2449.369112,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t04,ambiguous,llm,ok,clear,1,1,,2662.742744,1,meeting_room_b|meeting_room_d,meeting_room_b|meeting_room_d
+llm,t05,ambiguous,llm,ok,ambiguous,1,1,,1741.477663,1,meeting_room_a|meeting_room_b|meeting_room_c,meeting_room_a|meeting_room_b|meeting_room_c
+llm,t06,ambiguous,llm,ok,ambiguous,1,1,,3940.982948,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t07,ambiguous,llm,ok,ambiguous,1,1,,2380.206339,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t08,ambiguous,llm,ok,ambiguous,1,1,,2862.874866,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t09,ambiguous,llm,ok,ambiguous,1,1,,2870.935278,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm,t10,ambiguous,llm,ok,ambiguous,1,1,,3607.810358,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm,t11,ambiguous,llm,ok,ambiguous,1,1,,1675.918076,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm,t12,ambiguous,llm,ok,ambiguous,1,1,,2077.651084,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm,t13,ambiguous,llm,ok,ambiguous,1,1,,1821.989475,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm,t14,ambiguous,llm,ok,ambiguous,1,1,,3586.886740,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm,t15,ambiguous,llm,ok,ambiguous,1,1,,3131.414551,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm,t16,ambiguous,llm,ok,ambiguous,1,1,,2926.966583,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm,t17,ambiguous,llm,ok,ambiguous,1,1,,2422.622147,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm,t18,ambiguous,llm,ok,ambiguous,1,1,,13349.921589,1,restroom_2|restroom_1,restroom_1|restroom_2
+llm,t19,ambiguous,llm,ok,ambiguous,1,1,,2211.418122,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+llm,t20,ambiguous,llm,ok,ambiguous,1,1,,1944.795780,1,robotics_lab|electronics_lab,robotics_lab|electronics_lab
+llm,t21,ambiguous,llm,ok,ambiguous,1,1,,2028.789351,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+llm,t22,ambiguous,llm,ok,ambiguous,1,1,,2202.575929,1,robotics_lab|vision_lab,vision_lab|robotics_lab
+llm,t23,ambiguous,llm,ok,ambiguous,1,1,,2016.345258,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+llm,t24,ambiguous,llm,ok,ambiguous,1,1,,3559.337051,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+llm,t25,ambiguous,llm,ok,ambiguous,1,1,,2048.776092,1,quiet_room|phone_booth|library,phone_booth|quiet_room
+llm,t26,ambiguous,llm,ok,clear,1,1,,2078.135841,0,cafeteria,cafeteria|staff_lounge
+llm,t27,ambiguous,llm,ok,ambiguous,1,1,,1875.176020,1,cafeteria|staff_lounge,cafeteria|staff_lounge
+llm,t28,ambiguous,llm,ok,ambiguous,1,1,,2125.086900,1,meeting_room_a|mail_room,meeting_room_a|mail_room
+llm,t29,ambiguous,llm,ok,ambiguous,1,1,,2266.214697,1,it_helpdesk|phone_booth,it_helpdesk|phone_booth
+llm,t30,ambiguous,llm,ok,clear,1,1,,2046.813009,1,director_office|library,director_office|library
+llm,t31,clear,llm,ok,clear,1,1,,6229.746681,1,library,library
+llm,t32,clear,llm,ok,clear,1,1,,2060.598340,1,director_office,director_office
+llm,t33,clear,llm,ok,clear,1,1,,2219.710095,1,meeting_room_b,meeting_room_b
+llm,t34,clear,llm,ok,clear,1,1,,4814.187029,1,vision_lab,vision_lab
+llm,t35,clear,llm,ok,clear,1,1,,2139.402322,1,cafeteria,cafeteria
+llm,t36,clear,llm,ok,clear,1,1,,3927.654105,1,first_aid_room,first_aid_room
+llm,t37,clear,llm,ok,clear,1,1,,5389.927400,1,electronics_lab,electronics_lab
+llm,t38,clear,llm,ok,clear,1,1,,1632.478275,1,it_helpdesk,it_helpdesk
+llm,t39,clear,llm,ok,clear,1,1,,1408.591936,1,restroom_3,restroom_3
+llm,t40,clear,llm,ok,clear,1,1,,1958.757623,1,hr_office,hr_office
+llm,t41,no_match,llm,no_match,no_match,1,1,,7132.409604,0,,
+llm,t42,no_match,llm,no_match,no_match,1,1,,4072.701009,0,,
+llm,t43,no_match,llm,no_match,no_match,1,1,,4886.942867,0,,
+llm,t44,no_match,llm,no_match,no_match,1,1,,1829.856490,0,,
+llm,t45,no_match,llm,no_match,no_match,1,1,,1896.562933,0,,
+llm-nocheck,t01,ambiguous,llm,ok,ambiguous,1,1,,2148.970976,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t02,ambiguous,llm,ok,ambiguous,1,1,,2221.222431,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t03,ambiguous,llm,ok,ambiguous,1,1,,2449.369112,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t04,ambiguous,llm,ok,clear,1,1,,2662.742744,1,meeting_room_b|meeting_room_d,meeting_room_b|meeting_room_d
+llm-nocheck,t05,ambiguous,llm,ok,ambiguous,1,1,,1741.477663,1,meeting_room_a|meeting_room_b|meeting_room_c,meeting_room_a|meeting_room_b|meeting_room_c
+llm-nocheck,t06,ambiguous,llm,ok,ambiguous,1,1,,3940.982948,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t07,ambiguous,llm,ok,ambiguous,1,1,,2380.206339,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t08,ambiguous,llm,ok,ambiguous,1,1,,2862.874866,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t09,ambiguous,llm,ok,ambiguous,1,1,,2870.935278,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nocheck,t10,ambiguous,llm,ok,ambiguous,1,1,,3607.810358,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm-nocheck,t11,ambiguous,llm,ok,ambiguous,1,1,,1675.918076,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm-nocheck,t12,ambiguous,llm,ok,ambiguous,1,1,,2077.651084,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm-nocheck,t13,ambiguous,llm,ok,ambiguous,1,1,,1821.989475,1,printer_room_2|printer_room_1,printer_room_1|printer_room_2
+llm-nocheck,t14,ambiguous,llm,ok,ambiguous,1,1,,3586.886740,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm-nocheck,t15,ambiguous,llm,ok,ambiguous,1,1,,3131.414551,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm-nocheck,t16,ambiguous,llm,ok,ambiguous,1,1,,2926.966583,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm-nocheck,t17,ambiguous,llm,ok,ambiguous,1,1,,2422.622147,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm-nocheck,t18,ambiguous,llm,ok,ambiguous,1,1,,13349.921589,1,restroom_2|restroom_1,restroom_1|restroom_2
+llm-nocheck,t19,ambiguous,llm,ok,ambiguous,1,1,,2211.418122,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+llm-nocheck,t20,ambiguous,llm,ok,ambiguous,1,1,,1944.795780,1,robotics_lab|electronics_lab,robotics_lab|electronics_lab
+llm-nocheck,t21,ambiguous,llm,ok,ambiguous,1,1,,2028.789351,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+llm-nocheck,t22,ambiguous,llm,ok,ambiguous,1,1,,2202.575929,1,robotics_lab|vision_lab,vision_lab|robotics_lab
+llm-nocheck,t23,ambiguous,llm,ok,ambiguous,1,1,,2016.345258,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+llm-nocheck,t24,ambiguous,llm,ok,ambiguous,1,1,,3559.337051,1,director_office|hr_office|finance_office,director_office|hr_office|finance_office
+llm-nocheck,t25,ambiguous,llm,ok,ambiguous,1,1,,2048.776092,1,quiet_room|phone_booth|library,phone_booth|quiet_room
+llm-nocheck,t26,ambiguous,llm,ok,clear,1,1,,2078.135841,0,cafeteria,cafeteria|staff_lounge
+llm-nocheck,t27,ambiguous,llm,ok,ambiguous,1,1,,1875.176020,1,cafeteria|staff_lounge,cafeteria|staff_lounge
+llm-nocheck,t28,ambiguous,llm,ok,ambiguous,1,1,,2125.086900,1,meeting_room_a|mail_room,meeting_room_a|mail_room
+llm-nocheck,t29,ambiguous,llm,ok,ambiguous,1,1,,2266.214697,1,it_helpdesk|phone_booth,it_helpdesk|phone_booth
+llm-nocheck,t30,ambiguous,llm,ok,clear,1,1,,2046.813009,1,director_office|library,director_office|library
+llm-nocheck,t31,clear,llm,ok,clear,1,1,,6229.746681,1,library,library
+llm-nocheck,t32,clear,llm,ok,clear,1,1,,2060.598340,1,director_office,director_office
+llm-nocheck,t33,clear,llm,ok,clear,1,1,,2219.710095,1,meeting_room_b,meeting_room_b
+llm-nocheck,t34,clear,llm,ok,clear,1,1,,4814.187029,1,vision_lab,vision_lab
+llm-nocheck,t35,clear,llm,ok,clear,1,1,,2139.402322,1,cafeteria,cafeteria
+llm-nocheck,t36,clear,llm,ok,clear,1,1,,3927.654105,1,first_aid_room,first_aid_room
+llm-nocheck,t37,clear,llm,ok,clear,1,1,,5389.927400,1,electronics_lab,electronics_lab
+llm-nocheck,t38,clear,llm,ok,clear,1,1,,1632.478275,1,it_helpdesk,it_helpdesk
+llm-nocheck,t39,clear,llm,ok,clear,1,1,,1408.591936,1,restroom_3,restroom_3
+llm-nocheck,t40,clear,llm,ok,clear,1,1,,1958.757623,1,hr_office,hr_office
+llm-nocheck,t41,no_match,llm,no_match,no_match,1,1,,7132.409604,0,,
+llm-nocheck,t42,no_match,llm,no_match,no_match,1,1,,4072.701009,0,,
+llm-nocheck,t43,no_match,llm,no_match,no_match,1,1,,4886.942867,0,,
+llm-nocheck,t44,no_match,llm,no_match,no_match,1,1,,1829.856490,0,,
+llm-nocheck,t45,no_match,llm,no_match,no_match,1,1,,1896.562933,0,,
+llm-nolist,t01,ambiguous,llm,ok,ambiguous,2,0,unknown id 'conference_room' | unknown id 'breakroom',2680.864851,1,meeting_room_a|meeting_room_b,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t02,ambiguous,tfidf_fallback,ok,,3,0,unknown id 'conference_room' | unknown id 'break_room' | unknown id 'lobby' | unknown id 'conference_room_1' | unknown id 'break_room_2' | unknown id 'main_lobby' | unknown id 'room_101' | unknown id 'room_102',3486.838055,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t03,ambiguous,llm,no_match,no_match,2,0,unknown id 'conference_room_a' | unknown id 'conference_room_b' | unknown id 'board_room' | unknown id 'break_room',2176.041205,0,,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t04,ambiguous,llm,no_match,no_match,3,0,unknown id 'meeting_room_north' | unknown id 'meeting_room_south' | unknown id 'main_lobby' | unknown id 'meeting_room' | unknown id 'lift',3330.070923,0,,meeting_room_b|meeting_room_d
+llm-nolist,t05,ambiguous,llm,no_match,no_match,3,0,unknown id 'west_wing_meeting_room' | unknown id 'east_wing_meeting_room' | unknown id 'main_lobby' | unknown id 'placeholder_place',3038.178850,0,,meeting_room_a|meeting_room_b|meeting_room_c
+llm-nolist,t06,ambiguous,tfidf_fallback,no_match,,3,0,unknown id 'conference_room_a' | unknown id 'conference_room_b' | unknown id 'meeting_room_1' | unknown id 'huddle_space' | unknown id 'main_lobby' | unknown id 'conference_room' | unknown id 'meeting_room' | unknown id 'breakroom' | unknown id 'kitchen' | unknown id 'restroom',3400.111189,0,,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t07,ambiguous,llm,no_match,no_match,3,0,unknown id 'conference_room_a' | unknown id 'conference_room_b' | unknown id 'boardroom' | unknown id 'meeting_room',3055.361661,0,,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t08,ambiguous,llm,ok,ambiguous,2,0,unknown id 'conference_room' | unknown id 'breakroom',1996.554312,0,meeting_room_a|meeting_room_b,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t09,ambiguous,tfidf_fallback,ok,,3,0,unknown id 'conference_room_a' | unknown id 'conference_room_b' | unknown id 'boardroom' | unknown id 'huddle_space' | unknown id 'main_lobby' | unknown id 'meeting_room_1' | unknown id 'meeting_room_2' | unknown id 'conference_room' | unknown id 'breakroom' | unknown id 'restroom' | unknown id 'exit',3351.282754,1,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d,meeting_room_a|meeting_room_b|meeting_room_c|meeting_room_d
+llm-nolist,t10,ambiguous,llm,no_match,no_match,3,0,unknown id 'print_room' | unknown id 'copy_center' | unknown id 'main_lobby' | unknown id 'room_101' | unknown id 'room_102',3783.479020,0,,printer_room_1|printer_room_2
+llm-nolist,t11,ambiguous,llm,no_match,no_match,1,1,,869.191750,0,,printer_room_1|printer_room_2
+llm-nolist,t12,ambiguous,llm,no_match,no_match,3,0,unknown id 'copy_room' | unknown id 'copy_room',3545.328641,0,,printer_room_1|printer_room_2
+llm-nolist,t13,ambiguous,llm,no_match,no_match,2,0,unknown id 'print_room' | unknown id 'copy_center',2590.223323,0,,printer_room_1|printer_room_2
+llm-nolist,t14,ambiguous,tfidf_fallback,ok,,3,0,unknown id 'mens_restroom' | unknown id 'womens_restroom' | unknown id 'unisex_restroom' | unknown id 'main_lobby' | unknown id 'restroom' | unknown id 'lobby',4142.596674,1,restroom_2|restroom_1|restroom_3,restroom_1|restroom_2|restroom_3
+llm-nolist,t15,ambiguous,llm,ok,ambiguous,1,1,,3731.440217,1,restroom_2|restroom_1,restroom_1|restroom_2|restroom_3
+llm-nolist,t16,ambiguous,llm,no_match,no_match,3,0,unknown id 'mens_restroom' | unknown id 'womens_restroom' | unknown id 'main_lobby' | unknown id 'restroom',22520.361471,0,,restroom_1|restroom_2|restroom_3
+llm-nolist,t17,ambiguous,llm,no_match,no_match,3,0,unknown id 'restroom_male' | unknown id 'restroom_female' | unknown id 'kitchenette' | unknown id 'restroom',2820.603264,0,,restroom_1|restroom_2|restroom_3
+llm-nolist,t18,ambiguous,llm,no_match,no_match,2,0,unknown id 'restroom_stairs' | unknown id 'main_lobby',2515.428351,0,,restroom_1|restroom_2
+llm-nolist,t19,ambiguous,llm,no_match,no_match,2,0,unknown id 'computer_lab' | unknown id 'chemistry_lab' | unknown id 'physics_lab' | unknown id 'main_lobby',4665.550535,0,,vision_lab|robotics_lab|electronics_lab
+llm-nolist,t20,ambiguous,llm,no_match,no_match,2,0,unknown id 'east_wing_laboratory' | unknown id 'west_wing_laboratory' | unknown id 'main_lobby',2468.636609,0,,robotics_lab|electronics_lab
+llm-nolist,t21,ambiguous,tfidf_fallback,ok,,3,0,unknown id 'biology_lab' | unknown id 'chemistry_lab' | unknown id 'physics_lab' | unknown id 'main_lobby' | unknown id 'lab_1' | unknown id 'lab_2' | unknown id 'office_1' | unknown id 'kitchen' | unknown id 'restroom',5925.680336,1,robotics_lab|electronics_lab|vision_lab,vision_lab|robotics_lab|electronics_lab
+llm-nolist,t22,ambiguous,llm,no_match,no_match,1,1,,1086.213840,0,,vision_lab|robotics_lab
+llm-nolist,t23,ambiguous,llm,no_match,no_match,2,0,unknown id 'south_wing_office' | unknown id 'north_wing_office' | unknown id 'main_lobby',2327.667534,0,,director_office|hr_office|finance_office
+llm-nolist,t24,ambiguous,llm,ok,ambiguous,3,0,unknown id 'manager_office' | unknown id 'break_room' | unknown id 'restroom' | unknown id 'reception',3937.455761,1,director_office|hr_office,director_office|hr_office|finance_office
+llm-nolist,t25,ambiguous,llm,ok,ambiguous,2,0,unknown id 'phone_booth_1' | unknown id 'open_office',2100.071873,0,quiet_room|library,phone_booth|quiet_room
+llm-nolist,t26,ambiguous,llm,ok,clear,2,0,unknown id 'vending_machine' | unknown id 'conference_room',2546.087246,0,cafeteria,cafeteria|staff_lounge
+llm-nolist,t27,ambiguous,llm,no_match,no_match,2,0,unknown id 'kitchen' | unknown id 'break_room' | unknown id 'main_lobby',3348.631333,0,,cafeteria|staff_lounge
+llm-nolist,t28,ambiguous,llm,no_match,no_match,3,0,unknown id 'reception' | unknown id 'waiting_area' | unknown id 'visitor_entrance' | unknown id 'placeholder',4768.405208,0,,meeting_room_a|mail_room
+llm-nolist,t29,ambiguous,tfidf_fallback,ok,,3,0,unknown id 'north_elevator_lobby' | unknown id 'north_wing_hallway' | unknown id 'elevator_b' | unknown id 'south_elevator_lobby' | unknown id 'main_lobby' | unknown id 'north_elevator' | unknown id 'north_restroom' | unknown id 'south_elevator' | unknown id 'lobby' | unknown id 'elevator' | unknown id 'restroom',4232.656733,1,it_helpdesk|phone_booth|meeting_room_b|meeting_room_d|electronics_lab,it_helpdesk|phone_booth
+llm-nolist,t30,ambiguous,llm,no_match,no_match,1,1,,3159.385586,0,,director_office|library
+llm-nolist,t31,clear,llm,ok,clear,2,0,unknown id 'study_hall' | unknown id 'conf_room',2875.436487,1,library,library
+llm-nolist,t32,clear,llm,ok,clear,2,0,unknown id 'assistant_office' | unknown id 'conference_room',2642.362176,1,director_office,director_office
+llm-nolist,t33,clear,llm,ok,clear,2,0,unknown id 'breakroom',2378.731844,1,meeting_room_b,meeting_room_b
+llm-nolist,t34,clear,llm,ok,clear,2,0,unknown id 'main_lobby',8404.951630,1,vision_lab,vision_lab
+llm-nolist,t35,clear,llm,ok,clear,2,0,unknown id 'main_lobby',4499.538708,1,cafeteria,cafeteria
+llm-nolist,t36,clear,llm,no_match,no_match,1,1,,2223.960701,0,,first_aid_room
+llm-nolist,t37,clear,llm,no_match,no_match,1,1,,4546.404688,0,,electronics_lab
+llm-nolist,t38,clear,llm,no_match,no_match,2,0,unknown id 'it_help_desk' | unknown id 'tech_support' | unknown id 'breakroom' | unknown id 'main_lobby',2878.920819,0,,it_helpdesk
+llm-nolist,t39,clear,llm,no_match,no_match,2,0,unknown id 'room_407' | unknown id 'room_408' | unknown id 'main_lobby',6535.702251,0,,restroom_3
+llm-nolist,t40,clear,llm,no_match,no_match,2,0,unknown id 'hr_department' | unknown id 'main_lobby',1836.137342,0,,hr_office
+llm-nolist,t41,no_match,llm,no_match,no_match,2,0,unknown id 'swimming_pool',9377.256495,0,,
+llm-nolist,t42,no_match,llm,no_match,no_match,3,0,unknown id 'parking_garage' | unknown id 'parking_lot',8828.945166,0,,
+llm-nolist,t43,no_match,llm,no_match,no_match,2,0,unknown id 'gym' | unknown id 'main_lobby',4209.189700,0,,
+llm-nolist,t44,no_match,llm,no_match,no_match,2,0,unknown id 'rooftop_terrace' | unknown id 'main_lobby',4630.271435,0,,
+llm-nolist,t45,no_match,llm,no_match,no_match,3,0,unknown id 'chemistry_department' | unknown id 'physics_department' | unknown id 'chemistry_department' | unknown id 'physics_department',14906.183089,0,,

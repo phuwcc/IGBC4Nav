@@ -1,8 +1,44 @@
 # Blockers
 
-## B0 — LLM responses recorded for dev only (open)
-The local model has been run on the 40 dev cases (grounding for E). Tuning with these responses and
-recording the test split are still to do, so there are no E/F results. See "Recording LLM responses" in `README.md`.
+## B0 — LLM responses (resolved)
+Dev and test are recorded with `gemini-3.5-flash-lite`. The local Qwen3-4B model is recorded for dev only.
+
+## B0b — Office world (one item open)
+1. Gazebo hung at start-up with the original collision meshes of the furniture: plain boxes are used instead.
+2. About 900 separate visuals gave a real-time factor of 0.14, because more than 20 simulated sensors redraw
+   the scene. One merged mesh gives about 0.7.
+3. A Wi-Fi reconnect during a run cut all ROS nodes off from each other. The simulator now uses the loopback
+   interface only (`config/fastdds_udp.xml`, `IGN_IP`).
+4. The robot lost its position (5 m off) because many rooms look alike. `config/localization_sim.yaml` uses
+   more lidar beams and trusts them more; the largest
+   error measured afterwards was 0.21 m.
+5. **Open:** 3 of 18 goals failed (IT Helpdesk twice, Meeting Room B once). The controller reported "Failed to
+   make progress" in the west corridor and where it meets the south corridor, about 0.5 m from the wall, with a correct
+   position estimate. The cause is not confirmed; Nav2 runs with the stock TurtleBot 4 parameters. Next step:
+   tune the inflation radius and the controller's path-following weights.
+6. Field run (`scripts/field.sh`, SLAM scan of the same office): with the stock Nav2 file the robot stopped in
+   doors ("Failed to make progress"). (a) Leaving the Mail Room, the path cut the door jamb and the robot
+   ended inside the jamb's lethal zone. (b) At IT Helpdesk, Vision Lab and Phone Booth it stopped next to the
+   door leaf that opens into the room. `config/nav2_field.yaml` (field run only) widens the inflation
+   (0.45 -> 0.60 m, scaling 4.0 -> 2.5) and uses Regulated Pure Pursuit instead of DWB. On a bench
+   drive through these six doors, all were reached. `scripts/sim_up.sh` still uses the stock file, so
+   the recorded results in `results/sim/` are unchanged.
+7. Sometimes Nav2 never became active because a lifecycle service response was lost
+   ("failed to send response to /controller_server/change_state"). The field programs wait for
+   `bt_navigator` to report "active" and exit with code 3 otherwise; `scripts/field.sh` then restarts the
+   simulator once. The same exit code is used when simulation time does not advance at start-up
+   (Gazebo stalled while `gz_ros2_control` waited for the robot description, as in B1).
+8. Field run, SLAM drift: when the scan drove into every room, the SLAM pose slipped by 1.8-2.6 m
+   (three runs, always just after the robot left Restroom 1), and loop closure did not repair it.
+   A diagnosis drive along the same corridors without entering rooms kept the SLAM error at or below
+   0.05 m, while the wheel odometry drifted by 1.9 m. The field run therefore scans the corridors
+   only and tags the rooms afterwards with AMCL on the saved map (`experiments/field_teach.py`).
+9. `scripts/sim_stop.sh` missed ROS nodes started as `/usr/bin/python3 /opt/ros/humble/lib/...`
+   (e.g. `joint_state_publisher`); twelve of them had piled up over a day of runs. It now stops them.
+10. Field programs created a new action client for every Nav2 goal. Sometimes Nav2 accepted and executed
+   the goal, but its "accepted" reply was lost because the server had not yet discovered the new client
+   (the same race as in 7), so the goal looked rejected. One client per action, kept for the whole
+   run, fixed it.
 
 ## B1 — TurtleBot 4 simulator (all resolved; logged for reproducibility)
 Environment: ROS 2 Humble, Ignition Gazebo Fortress 6.18, hybrid Intel + NVIDIA RTX A2000 laptop

@@ -1,0 +1,137 @@
+\section{Kết quả và thảo luận}
+\label{sec:ketqua}
+
+Trừ khi nói khác, các con số trong lời văn lấy ở mức nhiễu vừa ($\varepsilon_{\text{thật}} = 0{,}1$).
+
+CLARA* chưa có kết quả vì chưa ghi đủ phản hồi LLM trong hạn mức API; các ô tương ứng để trống.
+
+\ghichu{Chạy \texttt{scripts/baselines.sh} để điền các ô còn trống, rồi viết nhận xét ở Mục~\ref{sec:sosanh} và sửa câu trên, phần tóm tắt, kết luận.}
+
+\subsection{Trả lời các giả thuyết}
+\begin{table}[H]
+\centering\small
+\caption{Tóm tắt kết quả theo giả thuyết.}
+\label{tab:giathuyet}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Giả thuyết & Bằng chứng & Kết luận \\
+\midrule
+H1: IG hỏi ít hơn & C hỏi ít hơn B 0,072 câu mỗi lệnh, KTC $[-0{,}160;\ +0{,}005]$ & Chưa được xác nhận \\
+\addlinespace
+H2: Bayes tốt hơn lọc cứng & C và D có cùng tỷ lệ đúng 0,691 & Không được xác nhận \\
+\addlinespace
+H3: người dùng thích IG hơn & Chưa có dữ liệu khảo sát & Chưa được kiểm chứng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kết quả chính}
+\input{generated/chinh}
+
+\begin{itemize}
+  \item \textbf{Hỏi lại giúp giảm mạnh số lần đi sai.} So với A, C giảm tỷ lệ sai từ 0,400 xuống 0,104 và tăng tỷ lệ đúng 0,216 (KTC $[0{,}094;\ 0{,}343]$). Đổi lại, robot hỏi 0,62 câu mỗi lệnh.
+  \item \textbf{LLM hiểu lệnh tốt hơn TF-IDF.} E đúng nhiều hơn C 0,117 (KTC $[0{,}023;\ 0{,}225]$). Đích thật nằm trong tập ứng viên ở 97,5\% số lệnh khi dùng LLM và 85\% khi dùng TF-IDF.
+  \item \textbf{Chỉ dùng LLM là chưa đủ.} A-LLM đi sai một nửa số lệnh có đích. Ở 28 trong 30 lệnh mơ hồ, nhiều phòng có cùng điểm cao nhất, nên chọn ngay chỉ là chọn tùy ý.
+  \item \textbf{Niềm tin và IG vẫn có ích khi đã có LLM.} E đúng nhiều hơn F 0,152 (KTC $[0{,}051;\ 0{,}262]$) và hỏi ít hơn 0,27 câu (KTC $[0{,}087;\ 0{,}446]$). Lợi thế này phụ thuộc vào giả định người dùng không biết tên phòng. Nếu họ biết, F cũng đạt tỷ lệ đúng 0,808 như E.
+\end{itemize}
+
+\subsection{So sánh với CLARA* và Ask-to-Act*}
+\label{sec:sosanh}
+\input{generated/cap}
+
+Hai bản Ask-to-Act* chọn cùng một đích ở mọi lượt chạy. Khi câu trả lời được nối vào lệnh dưới dạng thuộc tính và giá trị, LLM chạy lại cho cùng đích như khi loại các ứng viên không khớp. Vì vậy, chạy lại LLM không đem thêm lợi ích trên bộ lệnh này, và nhận xét dưới đây về AtA-prune* cũng đúng cho AtA-rerun*.
+
+AtA-prune* và E dùng cùng điểm LLM, chỉ khác cách hỏi và cách quyết định:
+\begin{itemize}
+  \item \textbf{E đi sai ít hơn 0,122} (0,098 so với 0,220), còn tỷ lệ đúng không khác rõ ràng. AtA-prune* luôn hành động sau một câu hỏi, còn E hỏi thêm hoặc dừng lại khi chưa đủ chắc chắn.
+  \item \textbf{Đổi lại, E hỏi nhiều hơn} 0,15 câu mỗi lệnh và không giải quyết được 9,4\% số lệnh có đích.
+  \item \textbf{Khi cùng chỉ được hỏi một câu}, E-1 vẫn đi sai ít hơn AtA-prune* 0,140. Tỷ lệ đúng của E-1 thấp hơn 0,069, nhưng KTC chứa 0.
+\end{itemize}
+
+Nên chọn cách nào tùy vào cái giá của việc đi sai. Trong mô phỏng, mỗi chuyến đi mất vài phút (Mục~\ref{sec:mophong}), nên dừng lại và báo chưa chắc chắn hợp lý hơn đoán. Chỉ số $J$ của Ask-to-Act tính đi sai và không đi như nhau, nên không thể hiện được khác biệt này.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/acc_qe.pdf}
+\caption{Độ chính xác và số câu hỏi ở mức nhiễu vừa. Càng gần góc trên bên trái càng tốt.}
+\label{fig:accqe}
+\end{figure}
+
+\subsection{Theo chỉ số của CLARA: robot hỏi có đúng lúc không?}
+\input{generated/clara}
+
+E nhận đúng loại của 44/45 lệnh. Lệnh bị nhầm là ``where can I grab something to eat'': LLM chỉ giữ lại nhà ăn, trong khi người dùng muốn đến phòng nghỉ. Sau khi hỏi, tỷ lệ đúng của E trên lệnh mơ hồ tăng 0,411, cao hơn mức tăng 0,288 của C. Hai bản Ask-to-Act* có cùng giá trị với E ở ba cột đầu vì dùng cùng điểm LLM.
+
+Không nên so các giá trị này với số liệu trong bài CLARA. Bộ SaGC có 5\,222 cặp lệnh--môi trường cho ba loại robot, còn ở đây chỉ có 45 lệnh trên một bản đồ.
+
+\subsection{Theo chỉ số của Ask-to-Act: câu hỏi có đáng không?}
+\input{generated/ata}
+
+Với điểm LLM, việc hỏi có thể sửa được 42,2\% số lệnh. Trên SCOUT++ (bản văn bản), tỷ lệ này chỉ là 7,8\%. Bộ lệnh ở đây mơ hồ hơn nhiều, nên hỏi lại mang lợi ích lớn hơn so với trong bài báo. Mỗi khi robot hỏi, đích thật đều nằm trong tập ứng viên (Wasted@5 bằng 0). AtA-rerun* dùng cùng tín hiệu để hỏi với AtA-prune* nên không được liệt kê riêng.
+
+Khoảng cách $m$ phát hiện lệnh cần hỏi ở mức khá (AUROC 0,798). Nó không phân biệt được các lệnh có nhiều ứng viên bằng điểm: $m$ luôn bằng 0, dù ứng viên xếp đầu tình cờ đúng hay sai.
+
+\subsection{Ảnh hưởng của câu trả lời sai}
+\input{generated/nhieu}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/theo_nhieu.pdf}
+\caption{Kết quả theo xác suất người dùng trả lời sai.}
+\label{fig:nhieu}
+\end{figure}
+
+Mọi phương pháp có hỏi đều kém đi khi người dùng trả lời sai nhiều hơn. Từ mức nhiễu thấp đến cao, tỷ lệ đi sai của E tăng từ 0,025 lên 0,165. Ở cả ba mức, E vẫn đi sai ít hơn hai bản Ask-to-Act*.
+
+\subsection{H1: Information Gain so với thứ tự cố định}
+C hỏi ít hơn B 0,072 câu mỗi lệnh, nhưng KTC chứa 0. Tỷ lệ đúng của C cao hơn B 0,013 (KTC $[0{,}003;\ 0{,}024]$), một khác biệt rất nhỏ. \textbf{H1 chưa được xác nhận.}
+
+Kết quả còn phụ thuộc vào thứ tự được đem so. Thứ tự của B tốt nhất trên dev nhưng không tốt nhất trên test. So với thứ tự tốt nhất trên test (hỏi khu vực trước mốc), C hỏi số câu gần như bằng nhau: 0,615 và 0,614. Lý do là bản đồ chỉ có ba thuộc tính và mỗi lệnh thường có 2--4 ứng viên, nên hai cách thường chọn cùng một câu hỏi.
+
+Lợi ích thực tế của IG là \emph{không phải chọn thứ tự trước}. Thứ tự chọn trên dev có thể không còn tốt với lệnh mới, còn IG đạt mức của thứ tự tốt nhất mà không cần biết trước thứ tự đó.
+
+\subsection{H2: Bayes so với lọc cứng}
+C và D có cùng tỷ lệ đúng, và tỷ lệ sai chỉ chênh 0,002. Trong 141 lượt có câu trả lời sai, không phương pháp nào đến được đích đúng. \textbf{H2 không được xác nhận.}
+
+Nguyên nhân là robot có quá ít lượt hỏi để sửa lỗi:
+\begin{itemize}
+  \item Với $\tau = 0{,}55$, một câu trả lời thường đủ để robot xuất phát, kể cả khi câu đó sai.
+  \item Nếu robot hỏi thêm câu thứ hai và nhận câu trả lời đúng, một câu sai và một câu đúng chỉ đưa các ứng viên về thế cân bằng, chưa nghiêng về đích thật.
+\end{itemize}
+Muốn Bayes phát huy tác dụng, robot cần thêm lượt hỏi, chẳng hạn một câu xác nhận trước khi đi.
+
+\subsection{Vai trò của LLM và các lỗi còn lại}
+\begin{itemize}
+  \item \textbf{LLM cần danh sách địa điểm.} Khi bỏ danh sách khỏi prompt, tỷ lệ đúng của E giảm từ 0,808 xuống 0,292.
+  \item \textbf{Bước kiểm tra đầu ra chưa phải can thiệp lần nào.} Mọi đầu ra đầu tiên của LLM trên tập test đều hợp lệ.
+  \item \textbf{Thời gian chờ chủ yếu do LLM.} E mất trung vị 2,2~s cho mỗi lệnh, F mất 4,0~s vì gọi LLM ở mỗi lượt.
+\end{itemize}
+
+Có hai lệnh test mà E không giải quyết đúng ở lượt chạy nào, do hai nguyên nhân khác nhau:
+\begin{itemize}
+  \item \textbf{Thiếu ứng viên.} Với lệnh ``where can I grab something to eat'', chỉ còn một ứng viên nên robot đi ngay mà không hỏi.
+  \item \textbf{Người dùng thiếu thông tin.} Với lệnh ``I have a job interview in one of the meeting rooms'', người dùng không biết phòng gần mốc nào. Chỉ biết khu vực thì chưa tách được ba phòng họp phía tây, nên robot thường dừng lại.
+\end{itemize}
+
+\subsection{H3: Khảo sát người dùng}
+\label{sec:h3}
+Khảo sát (Mục~\ref{sec:ks-thietke}) chưa thu dữ liệu tại thời điểm viết, nên \textbf{H3 chưa được kiểm chứng}.
+
+\ghichu{Khi có dữ liệu: chạy \texttt{scripts/study.sh analyze <file.csv>}, điền Bảng~\ref{tab:h3}, ghi số người tham gia, tỷ lệ ưa thích C và tỷ lệ trả lời sai của người thật (để so với mức nhiễu mô phỏng), rồi sửa câu trên, Bảng~\ref{tab:giathuyet} và phần kết luận. Nên tuyển 16 hoặc 20 người để bốn nhóm cân bằng. Không dùng số trong results/study vì đó là dữ liệu giả lập.}
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả khảo sát, trung bình trên người tham gia.}
+\label{tab:h3}
+\begin{tabular}{lccc}
+\toprule
+Chỉ số & B & C & $p$ (Wilcoxon) \\
+\midrule
+Mức phiền (1--7, chính) & \chuaco & \chuaco & \chuaco \\
+Mức tự nhiên (1--7) & \chuaco & \chuaco & \chuaco \\
+Mức hiệu quả (1--7) & \chuaco & \chuaco & \chuaco \\
+Số câu hỏi mỗi tình huống & \chuaco & \chuaco & \chuaco \\
+Tỷ lệ chọn đúng đích & \chuaco & \chuaco & \chuaco \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -8,3 +8,4 @@ results/*/sweep.csv
 results/*/latency.csv
 results/scratch*/
 .simlogs/
+sim_world/mesh/

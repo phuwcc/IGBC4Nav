@@ -49,5 +49,6 @@ Decisions the proposal leaves open, and why they were made this way.
 - The floor map shows wings and landmarks, so the questions can be answered from it.
 
 **Simulator**
-- Maze world with auto-sampled free-space goals; AMCL is initialised from Gazebo's ground truth. No
+- Own office world generated from a floor plan that follows the wings and landmarks of the semantic map.
+  The goal of a room is 1.05 m inside its door. The map is drawn from the plan, not recorded with SLAM; AMCL is initialised from Gazebo's ground truth. No
   answer noise, because this run tests Nav2 execution.

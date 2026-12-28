@@ -4,9 +4,9 @@ executor:
   namespace: ""
   use_sim_time: true
   map_frame: map
-  map_file: /opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml
+  map_file: sim_world/office.yaml
   action_name: navigate_to_pose
   server_wait_s: 30.0
-  timeout_s: 180.0
+  timeout_s: 420.0      # the office is 36 m wide; far rooms take about 4 minutes
   domain_id: 0
   limits: {max_linear_speed: 0.31, max_angular_speed: 1.9}

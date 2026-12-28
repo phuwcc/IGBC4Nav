@@ -1,4 +1,4 @@
 label,goal_id,status,duration_s,error
-simulation,meeting_room_a,succeeded,44.77742853000018,
-simulation,library,succeeded,56.16234124999937,
-simulation,it_helpdesk,succeeded,61.21212108999862,
+simulation,meeting_room_a,succeeded,109.12326679000034,
+simulation,library,succeeded,236.11232218999976,
+simulation,it_helpdesk,succeeded,247.6222302289998,

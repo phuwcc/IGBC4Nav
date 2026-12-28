@@ -17,10 +17,10 @@
   "namespace": "",
   "use_sim_time": true,
   "map_frame": "map",
-  "map_file": "/opt/ros/humble/share/turtlebot4_navigation/maps/maze.yaml",
+  "map_file": "sim_world/office.yaml",
   "action_name": "navigate_to_pose",
   "server_wait_s": 30.0,
-  "timeout_s": 180.0,
+  "timeout_s": 420.0,
   "domain_id": 0,
   "limits": {
    "max_linear_speed": 0.31,
@@ -28,7 +28,7 @@
   }
  },
  "poses": "data/sim_poses.yaml",
- "condition": "C",
+ "condition": "E",
  "repeats": 2,
  "frozen_policy": {
   "eps": 0.03,
@@ -36,19 +36,19 @@
   "delta": 0.01
  },
  "notes": [
-  "initial pose from Gazebo ground truth: (-1.632, 5.611, -0.961)",
-  "initial pose published at (-1.632, 5.611, -0.961)",
+  "initial pose from Gazebo ground truth: (1.476, 11.585, -1.413)",
+  "initial pose published at (1.476, 11.585, -1.413)",
   "amcl: 15 no-motion updates requested"
  ],
- "git_commit": "d10bf9ddbe7924466e018627ef501cadd4efeb51-dirty",
+ "git_commit": "16d8b9cd3c3bde34f89a82dfd2d9bc539f335e09-dirty",
  "summary": {
   "label": "simulation",
   "n_cases": 20,
-  "goal_accuracy_target_cases": 0.6666666666666666,
-  "n_goals_sent": 14,
-  "nav_success_rate": 1.0,
-  "nav_duration_s_mean": 39.613571428571426,
-  "nav_duration_s_median": 42.11
+  "goal_accuracy_target_cases": 1.0,
+  "n_goals_sent": 18,
+  "nav_success_rate": 0.8333333333333334,
+  "nav_duration_s_mean": 208.26444444444442,
+  "nav_duration_s_median": 181.0
  },
  "disclaimer": "Simulator results only. No real-robot run was performed."
 }

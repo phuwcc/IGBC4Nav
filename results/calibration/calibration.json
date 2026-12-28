@@ -1,5 +1,5 @@
 {
-  "llm_model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "llm_model": "gemini-3.5-flash-lite",
   "tfidf": {
     "min_match": 0.5,
     "T": 0.02,
@@ -129,7 +129,77 @@
     "n_cases_logloss": 28,
     "n_cases_ece": 32
   },
-  "llm_recorded": false,
+  "n_llm_fallback_dev": 0,
+  "llm": {
+    "min_match": 0.55,
+    "T": 5.0,
+    "min_match_table": [
+      {
+        "min_match": 0.15,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.25,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.35,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.45,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.55,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.65,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.75,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.85,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      },
+      {
+        "min_match": 0.95,
+        "accept_target": 1.0,
+        "reject_no_match": 1.0
+      }
+    ],
+    "T_at_bound": true,
+    "raw_T1": {
+      "T": 1.0,
+      "log_loss": 0.6944590073949444,
+      "ece15": 0.0830981301263332
+    },
+    "default_T": {
+      "T": 0.1,
+      "log_loss": 0.768171635531607,
+      "ece15": 0.1320184941393507
+    },
+    "fitted_T": {
+      "T": 5.0,
+      "log_loss": 0.6907392657286031,
+      "ece15": 0.08329607800959735
+    },
+    "n_cases_logloss": 32,
+    "n_cases_ece": 32
+  },
+  "llm_recorded": true,
   "selected": {
     "eps": 0.03,
     "tau": 0.55,

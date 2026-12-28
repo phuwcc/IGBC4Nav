@@ -1,0 +1,25 @@
+id,name,type,area,landmark,status,x,y,yaw,moved_m,clearance_m,tag_err_m
+meeting_room_a,Meeting Room A,meeting_room,west,reception,ok,-8.313,1.132,2.929,0.0,0.65,0.093
+meeting_room_b,Meeting Room B,meeting_room,west,elevator,ok,-4.501,5.945,-0.084,0.0,0.6,0.009
+meeting_room_c,Meeting Room C,meeting_room,west,stairs,ok,-8.313,13.185,-2.952,0.0,0.6,0.073
+cafeteria,Cafeteria,cafeteria,west,kitchen,ok,-8.327,5.031,2.92,0.0,1.17,0.064
+staff_lounge,Staff Lounge,lounge,west,kitchen,ok,-8.304,10.12,-3.124,0.0,1.0,0.059
+printer_room_2,Printer Room 2,printer_room,west,stairs,ok,-8.311,16.957,-3.032,0.0,0.6,0.104
+meeting_room_d,Meeting Room D,meeting_room,east,elevator,ok,14.459,10.49,2.932,0.0,0.65,0.105
+restroom_2,Restroom 2,restroom,east,stairs,ok,18.301,4.592,0.098,0.0,0.6,0.066
+robotics_lab,Robotics Lab,lab,east,stairs,ok,18.306,9.581,0.105,0.0,0.6,0.085
+electronics_lab,Electronics Lab,lab,east,elevator,ok,14.496,6.618,3.136,0.0,0.6,0.107
+printer_room_1,Printer Room 1,printer_room,north,stairs,ok,-3.398,15.445,1.796,0.0,0.6,0.077
+restroom_1,Restroom 1,restroom,north,stairs,ok,-0.596,15.449,1.788,0.0,0.6,0.066
+vision_lab,Vision Lab,lab,north,stairs,ok,5.506,15.446,1.802,0.0,0.6,0.102
+it_helpdesk,IT Helpdesk,helpdesk,north,elevator,ok,1.495,11.61,-1.57,0.0,0.65,0.048
+quiet_room,Quiet Room,quiet_room,north,window,ok,18.304,16.12,0.005,0.0,0.65,0.07
+phone_booth,Phone Booth,phone_booth,north,elevator,ok,8.494,11.602,-1.59,0.0,0.7,0.075
+reception_desk,Reception,reception,south,entrance,ok,0.757,1.808,-1.436,0.0,1.44,0.051
+mail_room,Mail Room,mail_room,south,reception,ok,-3.453,1.8,-1.442,0.0,0.7,0.043
+first_aid_room,First Aid Room,first_aid,south,entrance,ok,5.581,1.807,-1.538,0.0,0.65,0.04
+director_office,Director's Office,office,south,window,ok,8.451,1.801,-1.76,0.0,0.55,0.06
+hr_office,HR Office,office,south,elevator,ok,1.461,5.617,1.5,0.0,0.65,0.05
+finance_office,Finance Office,office,south,stairs,ok,12.54,1.802,-1.675,0.0,0.55,0.026
+restroom_3,Restroom 3,restroom,south,elevator,ok,7.582,5.628,1.789,0.0,0.55,0.095
+library,Library,library,south,window,ok,18.349,1.479,0.213,0.0,0.6,0.07

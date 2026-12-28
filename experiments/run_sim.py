@@ -134,7 +134,7 @@ def main() -> None:
         default=None,
         help="AMCL initial pose x y yaw (default: Gazebo ground truth)",
     )
-    ap.add_argument("--world", default="maze")
+    ap.add_argument("--world", default="office")
     ap.add_argument("--out", default="results/sim")
     ap.add_argument("--condition", default=None, help="default: E, or C without LLM responses")
     ap.add_argument("--repeats", type=int, default=1, help="run the case list this many times")

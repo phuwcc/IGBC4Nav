@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\small
+\caption{Command understanding on the test split.}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+source & target in candidates & candidates = annotation & no-match detected & label correct & first output valid & calls per command & TF-IDF fallback & LLM median ms \\
+\midrule
+tfidf & 0.850 & 0.650 & 1.000 & -- & -- & -- & -- & -- \\
+llm & 0.975 & 0.950 & 1.000 & 0.933 & 1.000 & 1.000 & 0.000 & 2219.710 \\
+llm-nocheck & 0.975 & 0.950 & 1.000 & 0.933 & 1.000 & 1.000 & 0.000 & 2219.710 \\
+llm-nolist & 0.325 & 0.225 & 1.000 & 0.385 & 0.133 & 2.244 & 0.133 & 3348.631 \\
+\bottomrule
+\end{tabular}
+\end{table}

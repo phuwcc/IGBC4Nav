@@ -45,6 +45,7 @@ class ClarifyNode(Node):
             "condition": "E",
             "lang": "en",
             "answer_timeout_s": 60.0,
+            "llm_cache": "",  # own response cache file, e.g. for the field run
         }
         for k, v in p.items():
             self.declare_parameter(k, v)
@@ -59,7 +60,7 @@ class ClarifyNode(Node):
             smap = smap.with_poses(load_pose_overlay(g("poses")))
         self.smap = smap
         self.cond = condition_by_name(g("condition"))
-        self.session = Session(self.cfg, smap, self.cond)
+        self.session = Session(self.cfg, smap, self.cond, llm_cache=g("llm_cache") or None)
         self.lang = g("lang")
         self.timeout = float(g("answer_timeout_s"))
         self.executor_ = make_executor(self.cfg.executor, node=self)
@@ -119,6 +120,7 @@ class ClarifyNode(Node):
                 command=command,
                 source=res.info.get("source"),
                 candidates=list(res.candidate_ids),
+                errors=list(res.info.get("errors") or []),  # e.g. why the LLM was not used
             )
             if res.status != "goal":
                 self.status(event=res.status, turns=res.turns)

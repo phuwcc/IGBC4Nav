@@ -1,0 +1,116 @@
+\section{Thiết kế đánh giá}
+\label{sec:danhgia}
+
+\subsection{Bộ lệnh}
+\label{sec:bolenh}
+Giống ba nhãn của CLARA, mỗi lệnh là mơ hồ, rõ hoặc không khớp địa điểm nào (Bảng~\ref{tab:case}). Tập phát triển (dev) dùng để chọn tham số, tập kiểm tra (test) dùng để đánh giá. Tập test được khóa bằng mã băm trước khi chạy bất kỳ phương pháp nào.
+
+\begin{table}[H]
+\centering\small
+\caption{Số lệnh trong hai tập dữ liệu.}
+\label{tab:case}
+\begin{tabular}{lccl}
+\toprule
+Loại & Dev & Test & Ví dụ trong tập test \\
+\midrule
+Mơ hồ & 24 & 30 & ``I need to wash my hands'' (3 nhà vệ sinh) \\
+Rõ & 8 & 10 & ``I cut my finger and need a bandage'' (phòng y tế) \\
+Không khớp & 8 & 5 & ``take me to the swimming pool'' (không có) \\
+\midrule
+Tổng & 40 & 45 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Các phương pháp so sánh}
+\begin{table}[H]
+\centering\small
+\caption{Các phương pháp được đánh giá. Dấu * chỉ bản cài lại của nhóm.}
+\label{tab:dieukien}
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+Phương pháp & Hiểu lệnh & Dùng câu trả lời & Cách hỏi \\
+\midrule
+A & TF-IDF & -- & Không hỏi, chọn điểm cao nhất \\
+A-LLM & LLM & -- & Không hỏi, chọn điểm cao nhất \\
+B & TF-IDF & Bayes & Thứ tự cố định: mốc, khu vực, loại \\
+C & TF-IDF & Bayes & IG lớn nhất \\
+D & TF-IDF & Lọc cứng & IG lớn nhất \\
+\textbf{E (đề xuất)} & LLM & Bayes & IG lớn nhất, tối đa hai câu \\
+E-1 & LLM & Bayes & Như E, tối đa một câu \\
+F & LLM & LLM đọc hội thoại & LLM tự quyết định và tự viết câu hỏi \\
+\midrule
+CLARA* & LLM & Nối vào prompt & Theo CLARA, tối đa một câu \\
+AtA-prune* & LLM & Loại ứng viên & Theo Ask-to-Act, tối đa một câu \\
+AtA-rerun* & LLM & Chạy lại LLM & Theo Ask-to-Act, tối đa một câu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+B, C, D và F được hỏi tối đa hai câu. B dùng thứ tự tốt nhất trên dev trong sáu thứ tự có thể. Mỗi cặp phương pháp trả lời một câu hỏi:
+\begin{itemize}
+  \item \textbf{A và C}: hỏi lại có ích không?
+  \item \textbf{B và C}: IG có tốt hơn thứ tự cố định không (H1)?
+  \item \textbf{C và D}: Bayes có tốt hơn lọc cứng không (H2)?
+  \item \textbf{C và E}: LLM có hiểu lệnh tốt hơn TF-IDF không?
+  \item \textbf{E và F}: đã có LLM thì có cần niềm tin và IG không?
+\end{itemize}
+
+\subsection{Cài lại CLARA và Ask-to-Act}
+Hai bài báo dùng dữ liệu và robot khác, nên không thể so trực tiếp số liệu của họ với kết quả ở đây. Nhóm cài lại ý tưởng của họ trên cùng bản đồ, cùng LLM và cùng tập test.
+
+\textbf{CLARA*} giữ nguyên 15 mẫu mỗi lệnh, cách xáo trộn ngữ cảnh, ngưỡng phân vị 80\%, bước kiểm tra tính khả thi và câu hỏi do LLM viết. Có hai thay đổi:
+\begin{itemize}
+  \item Khoảng cách giữa hai mẫu là 0 nếu cùng phòng và 1 nếu khác phòng, thay cho khoảng cách ngữ nghĩa giữa các từ. Hai phòng họp có tên gần giống nhau vẫn là hai đích khác nhau.
+  \item Câu hỏi phải nêu thuộc tính và các lựa chọn có trên bản đồ, để cùng một người dùng mô phỏng trả lời được mọi phương pháp.
+\end{itemize}
+
+\textbf{Ask-to-Act*} giữ quy tắc hỏi khi $m < \tau$, cách chọn ngưỡng theo~\eqref{eq:j}, giới hạn một câu và việc luôn hành động sau khi hỏi. Phần chấm điểm dùng LLM của E thay cho bộ phân loại RoBERTa của bài báo. Câu hỏi nhắm vào thuộc tính đầu tiên phân biệt được hai ứng viên đứng đầu.
+
+\input{generated/thresholds}
+
+\subsection{Người dùng mô phỏng}
+Người dùng mô phỏng biết đích thật nhưng không biết tên chính thức của phòng. Với mỗi câu hỏi:
+\begin{itemize}
+  \item họ đáp ``không biết'' với xác suất $p_u \in \{0;\ 0{,}1;\ 0{,}2\}$;
+  \item nếu biết, họ trả lời sai với xác suất $\varepsilon_{\text{thật}} \in \{0;\ 0{,}1;\ 0{,}2\}$, gọi là mức nhiễu thấp, vừa và cao.
+\end{itemize}
+Mỗi tổ hợp được chạy với 20 hạt giống ngẫu nhiên trên 45 lệnh, và mọi phương pháp dùng chung các hạt giống này. Nhờ mô phỏng câu trả lời sai, thí nghiệm khắc phục được một hạn chế mà Ask-to-Act tự nêu.
+
+\subsection{Chỉ số}
+\begin{table}[H]
+\centering\small
+\caption{Chỉ số đánh giá và nguồn gốc.}
+\label{tab:chiso}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+Chỉ số & Ý nghĩa \\
+\midrule
+\multicolumn{2}{l}{\textit{Của đề tài, trên 40 lệnh có đích}} \\
+Đúng / Sai / Chưa & Tỷ lệ đi đúng đích / đi sai đích / không đi \\
+\midrule
+\multicolumn{2}{l}{\textit{Theo CLARA}} \\
+Phân loại & Độ chính xác khi phân biệt lệnh rõ, mơ hồ và không khớp, suy từ hành động đầu tiên của robot \\
+AUROC & Khả năng độ bất định tách lệnh rõ khỏi các lệnh còn lại \\
+F1 & Hỏi có đúng lúc không, với lệnh mơ hồ là lớp dương \\
+Mức tăng & Tỷ lệ đúng trên lệnh mơ hồ sau khi hỏi trừ trước khi hỏi \\
+\midrule
+\multicolumn{2}{l}{\textit{Theo Ask-to-Act, trên cả 45 lệnh}} \\
+Acc & Đi đúng đích, hoặc không đi khi lệnh không khớp \\
+Q/E & Số câu hỏi trung bình mỗi lệnh \\
+$J$ & $\mathrm{Acc} - 0{,}02\,\mathrm{Q/E}$ \\
+Ambig@5 & Tỷ lệ lệnh mà đích nằm trong 5 ứng viên nhưng không đứng đầu, tức là hỏi có thể sửa được \\
+Answerable@5 & Khi robot hỏi, tỷ lệ đích nằm trong 5 ứng viên; Wasted@5 là phần còn lại \\
+AUROC, AUPRC & Khả năng khoảng cách $m$ phát hiện các lệnh Ambig@5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phân tích thống kê}
+Khoảng tin cậy 95\% (KTC) được tính bằng bootstrap theo cặp trên các lệnh, 10\,000 lần lấy mẫu. Một khác biệt được coi là rõ ràng khi KTC không chứa 0. Kết quả không hiệu chỉnh cho việc so sánh nhiều lần.
+
+Tham số và prompt của mọi phương pháp chỉ được chọn trên dev. Tuy nhiên, A-LLM, E-1, ba bản cài lại và các chỉ số lấy từ hai bài báo được thêm vào \emph{sau khi} đã biết kết quả test của A--F. Phần so sánh này vì vậy là phân tích bổ sung.
+
+\subsection{Khảo sát người dùng cho H3}
+\label{sec:ks-thietke}
+Khảo sát trực tuyến cho mỗi người dùng thử cả B và C. Mỗi người nhận 12 tình huống, chia thành hai khối cho hai phương pháp; thứ tự được cân bằng giữa bốn nhóm theo hình vuông Latin. Người tham gia gõ lệnh, trả lời robot bằng nút bấm, chấm điểm 1--7 về mức phiền, mức tự nhiên và mức hiệu quả, rồi chọn phiên bản ưa thích. \textbf{Mức phiền} là chỉ số chính. Hai phương pháp được so sánh bằng kiểm định Wilcoxon theo cặp.

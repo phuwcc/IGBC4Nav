@@ -1,0 +1,13 @@
+# Field run (scripts/field.sh nav): TurtleBot 4 simulator, AMCL on the map the robot SCANNED.
+# Same Nav2Executor as `sim`; only the map differs (maps/field_office.yaml, written by field.sh scan).
+executor:
+  kind: sim
+  namespace: ""
+  use_sim_time: true
+  map_frame: map
+  map_file: maps/field_office.yaml
+  action_name: navigate_to_pose
+  server_wait_s: 30.0
+  timeout_s: 420.0
+  domain_id: 0
+  limits: {max_linear_speed: 0.31, max_angular_speed: 1.9}

@@ -1,0 +1,121 @@
+\section{Phương pháp đề xuất}
+\label{sec:phuongphap}
+
+\subsection{Tổng quan}
+Hình~\ref{fig:pipeline} trình bày cách xử lý một lệnh. LLM chỉ làm một việc là hiểu ngôn ngữ. Việc cập nhật niềm tin, chọn câu hỏi và ra lệnh di chuyển do chương trình có quy tắc rõ ràng đảm nhiệm, nên mỗi quyết định đều kiểm tra lại được.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.75cm, font=\footnotesize},
+  dec/.style={draw, align=center, minimum height=1.1cm, text width=2.75cm, font=\footnotesize, fill=black!6},
+  >=stealth]
+\node[box] (cmd) at (0,0) {Lệnh của\\người dùng};
+\node[box] (llm) at (4,0) {LLM chấm điểm\\24 địa điểm};
+\node[box] (bel) at (8,0) {Niềm tin trên\\tối đa 5 ứng viên};
+\node[dec] (tau) at (12,0) {$p_{\max} \ge \tau$?};
+\node[box] (nav) at (12,2.2) {Gửi đích\\cho Nav2};
+\node[dec] (ask) at (12,-3.1) {Còn lượt và\\$\mathrm{IG} > \delta$?};
+\node[box] (q) at (8,-3.1) {Hỏi thuộc tính\\có IG lớn nhất};
+\node[box] (un) at (12,-5.6) {Chưa giải quyết,\\không di chuyển};
+\node[box] (nm) at (4,-3.1) {Không khớp,\\không di chuyển};
+\draw[->] (cmd) -- (llm);
+\draw[->] (llm) -- (bel);
+\draw[->] (bel) -- (tau);
+\draw[->] (tau) -- node[right, font=\small] {có} (nav);
+\draw[->] (tau) -- node[right, font=\small] {không} (ask);
+\draw[->] (ask) -- node[above, font=\small] {có} (q);
+\draw[->] (ask) -- node[right, font=\small] {không} (un);
+\draw[->] (q) -- node[right, font=\small, align=left] {trả lời,\\Bayes} (bel);
+\draw[->] (llm) -- node[left, font=\small, align=right] {mọi điểm\\dưới ngưỡng} (nm);
+\end{tikzpicture}
+\caption{Cách xử lý một lệnh điều hướng.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Bản đồ ngữ nghĩa}
+Bản đồ ngữ nghĩa có 24 địa điểm. Mỗi địa điểm có tên, các tên gọi khác, tọa độ đích và ba thuộc tính dùng để hỏi:
+\begin{itemize}
+  \item \textbf{loại}: phòng họp, nhà vệ sinh, văn phòng, v.v.;
+  \item \textbf{khu vực}: tây, đông, bắc hoặc nam;
+  \item \textbf{mốc} gần nhất: thang máy, cầu thang, lễ tân, v.v.
+\end{itemize}
+
+Năm nhóm phòng cùng loại tạo ra sự mơ hồ (Bảng~\ref{tab:nhom}). Trong mỗi nhóm, biết cả khu vực và mốc là đủ để xác định một phòng. Thuộc tính phân biệt tốt nhất được cố ý thiết kế khác nhau giữa các nhóm, để không có thứ tự hỏi cố định nào tốt nhất cho mọi nhóm. Cách thiết kế này có lợi cho IG và cần được nhớ khi đọc kết quả.
+
+\begin{table}[H]
+\centering\small
+\caption{Các nhóm địa điểm dễ nhầm.}
+\label{tab:nhom}
+\begin{tabular}{lcl}
+\toprule
+Nhóm & Số phòng & Thuộc tính phân biệt tốt nhất \\
+\midrule
+Phòng họp & 4 & Mốc \\
+Nhà vệ sinh & 3 & Khu vực \\
+Phòng thí nghiệm & 3 & Khu vực và mốc như nhau \\
+Văn phòng & 3 & Mốc \\
+Phòng in & 2 & Khu vực \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hiểu lệnh bằng LLM}
+LLM nhận lệnh cùng danh sách địa điểm và chấm điểm phù hợp từ 0 đến 10 cho từng địa điểm. Chương trình kiểm tra đầu ra: đủ 24 địa điểm, mã phòng có thật và điểm nằm trong khoảng cho phép. Nếu sai, LLM phải trả lời lại, tối đa hai lần. Nếu vẫn sai hoặc không gọi được LLM, hệ thống chuyển sang TF-IDF, tức là so khớp chuỗi ký tự của lệnh với tên và các tên gọi khác của phòng.
+
+Mô hình được dùng là \texttt{gemini-3.5-flash-lite} ở nhiệt độ sinh bằng 0. Mọi phản hồi trong thí nghiệm được lưu lại để có thể chạy lại đúng kết quả.
+
+\subsection{Khởi tạo niềm tin}
+Điểm được đưa về thang 0--1, ký hiệu $s_i$. Một địa điểm là ứng viên nếu $s_i$ đạt ngưỡng khớp và không kém điểm cao nhất quá 0,35; hệ thống giữ tối đa 5 ứng viên. Nếu không có ứng viên nào, robot báo không khớp. Niềm tin ban đầu là
+\begin{equation}
+p_i = \frac{\exp(s_i / T)}{\sum_j \exp(s_j / T)} ,
+\end{equation}
+trong đó $T$ càng lớn thì xác suất giữa các ứng viên càng đều nhau.
+
+\subsection{Chọn câu hỏi và cập nhật}
+Mỗi câu hỏi nhắm vào một thuộc tính chưa hỏi, với các lựa chọn lấy từ những ứng viên còn lại. Mô hình trả lời của người dùng là
+\begin{equation}
+P(a \mid i, q) =
+\begin{cases}
+1 - \varepsilon & \text{nếu thuộc tính của } i \text{ là } a,\\
+\varepsilon / (|A_q| - 1) & \text{nếu khác.}
+\end{cases}
+\end{equation}
+Robot hỏi câu có IG lớn nhất theo~\eqref{eq:ig}, rồi cập nhật niềm tin bằng quy tắc Bayes. Câu trả lời ``không biết'' không làm thay đổi niềm tin nhưng vẫn tính là một lượt hỏi.
+
+\subsection{Quy tắc quyết định}
+Gọi $p_{\max}$ là xác suất cao nhất trong niềm tin.
+\begin{enumerate}
+  \item Nếu $p_{\max} \ge \tau$, robot đi đến đích đó.
+  \item Nếu chưa đạt, còn lượt hỏi và còn câu hỏi có IG $> \delta$, robot hỏi tiếp.
+  \item Trường hợp còn lại, robot báo \emph{chưa giải quyết} và đứng yên.
+\end{enumerate}
+
+\subsection{Ví dụ}
+Lệnh ``take me to the meeting room'' cho bốn ứng viên, mỗi phòng có xác suất 0,25. Đích thật là phòng họp B.
+\begin{enumerate}
+  \item Hỏi về mốc có $\mathrm{IG} = 1{,}28$ bit, cao nhất trong các câu hỏi. Người dùng đáp ``thang máy''. Phòng B và D đều gần thang máy nên mỗi phòng có xác suất 0,49, chưa đạt $\tau = 0{,}55$.
+  \item Robot hỏi tiếp về khu vực ($\mathrm{IG} = 0{,}81$ bit). Người dùng đáp ``phía tây''. Phòng B đạt 0,94 và robot xuất phát.
+\end{enumerate}
+
+\subsection{Tham số}
+Tham số được chọn trên tập phát triển (Mục~\ref{sec:bolenh}) rồi giữ cố định (Bảng~\ref{tab:thamso}). Tiêu chí chọn là: cộng 1 điểm cho quyết định đúng, trừ 0,5 nếu đi sai đích và trừ 0,05 cho mỗi câu hỏi.
+
+\begin{table}[H]
+\centering\small
+\caption{Tham số đã chốt. ECE là sai số hiệu chỉnh của xác suất, càng nhỏ càng tốt.}
+\label{tab:thamso}
+\begin{tabular}{lcc}
+\toprule
+Tham số & TF-IDF & LLM \\
+\midrule
+Ngưỡng khớp & 0,50 & 0,55 \\
+Nhiệt độ $T$ & 0,02 & 5,0 \\
+ECE sau khi chọn $T$ & 0,146 & 0,083 \\
+\midrule
+Dùng chung & \multicolumn{2}{c}{$\varepsilon = 0{,}03$;\quad $\tau = 0{,}55$;\quad $\delta = 0{,}01$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cả hai giá trị $T$ đều nằm ở biên của khoảng tìm kiếm $[0{,}02;\ 5]$. Với LLM, $T = 5$ làm các ứng viên có xác suất gần như bằng nhau. Kết hợp với $\tau = 0{,}55$, hệ thống trên tập kiểm tra hoạt động đơn giản như sau: có một ứng viên thì đi, có từ hai ứng viên trở lên thì hỏi. Vì vậy, việc LLM chọn đúng \emph{tập ứng viên} quan trọng hơn giá trị xác suất ban đầu.

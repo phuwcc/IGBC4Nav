@@ -7,9 +7,14 @@ set +u
 if [[ "${1:-}" == ros ]]; then
   source /opt/ros/humble/setup.bash
   # UDP-only Fast DDS (shared-memory transport lost service responses here; see BLOCKERS.md B1)
-  export FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/config/fastdds_udp.xml"
+  # and loopback only, so a Wi-Fi drop cannot break a run. Real robot: export SIM_NET=0 first.
+  if [[ "${SIM_NET:-1}" == 1 ]]; then
+    export FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/config/fastdds_udp.xml" IGN_IP=127.0.0.1
+  fi
 fi
 source "${CONDA_ROOT:-$HOME/miniconda3}/etc/profile.d/conda.sh"
 conda activate "${CONDA_ENV:-hri}"
 set -u
 export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+# API keys stay outside the repository
+if [[ -f "$HOME/.config/igbc4nav/gemini.env" ]]; then source "$HOME/.config/igbc4nav/gemini.env"; fi

@@ -1,0 +1,104 @@
+\section{Thử nghiệm trên robot mô phỏng}
+\label{sec:mophong}
+
+\subsection{Thiết lập}
+TurtleBot~4 chạy trong Ignition Gazebo với ROS~2 Humble và Nav2~\cite{macenski2020marathon}. Môi trường là một tầng văn phòng $36 \times 22$~m có nội thất, chứa đủ 24 địa điểm (Hình~\ref{fig:office}). Đích của mỗi phòng nằm cách cửa 1,05~m về phía trong.
+
+Hệ thống được thử theo hai cách:
+\begin{itemize}
+  \item \textbf{Bản đồ có sẵn}: bản đồ vẽ từ mặt bằng, chính xác hơn bản đồ thực tế.
+  \item \textbf{Bản đồ tự quét}: robot tự lập bản đồ và ghi tọa độ các phòng, giống các bước triển khai trên robot thật.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.36\textwidth}
+  \includegraphics[width=\textwidth]{figures/office_gazebo.jpg}
+  \caption{Một phần văn phòng trong Gazebo.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.61\textwidth}
+  \includegraphics[width=\textwidth]{figures/office_rviz.png}
+  \caption{Bản đồ có sẵn và đường đi tới thư viện (đường đỏ).}
+\end{subfigure}
+\caption{Môi trường mô phỏng.}
+\label{fig:office}
+\end{figure}
+
+\subsection{Kết quả với bản đồ có sẵn}
+\label{sec:cosan}
+Mười lệnh của tập test được chạy hai lần với phương pháp E, người dùng luôn trả lời đúng (Bảng~\ref{tab:sim}).
+
+\begin{table}[!htb]
+\centering\small
+\caption{Kết quả với bản đồ có sẵn. Hai cột cuối là thời gian di chuyển.}
+\label{tab:sim}
+\begin{tabular}{llccc}
+\toprule
+Lệnh & Đích & Số câu hỏi & Lần 1 (s) & Lần 2 (s) \\
+\midrule
+t01 & Phòng họp B & 2 & 151 & Thất bại \\
+t12 & Phòng in 2 & 1 & 135 & 120 \\
+t14 & Nhà vệ sinh 2 & 1 & 320 & 400 \\
+t20 & Phòng thí nghiệm robot & 1 & 71 & 88 \\
+t23 & Phòng tài chính & 1 & 108 & 129 \\
+t25 & Buồng điện thoại & 1 & 207 & 236 \\
+t31 & Thư viện & 0 & 202 & 198 \\
+t36 & Phòng y tế & 0 & 164 & 148 \\
+t38 & Bàn hỗ trợ CNTT & 0 & Quá 420 s & Quá 420 s \\
+t41 & Không khớp & 0 & Không đi & Không đi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Hội thoại} chọn đúng phòng ở cả 18 lượt có đích và không gửi đích ở 2 lượt không khớp.
+  \item \textbf{Điều hướng} đến nơi ở 15/18 lượt (83\%), trung bình 178~s mỗi lượt thành công.
+  \item \textbf{Ba lượt thất bại} đều do điều hướng: robot không tiến triển được ở gần hành lang phía tây, dù định vị vẫn đúng. Nguyên nhân chưa được xác định. Phần này dùng cấu hình Nav2 mặc định của TurtleBot~4.
+\end{itemize}
+
+\subsection{Kết quả với bản đồ tự quét}
+\label{sec:field}
+Quy trình gồm bốn bước. Chương trình không dùng vị trí thật trong Gazebo để điều khiển robot, chỉ dùng để chấm kết quả.
+\begin{enumerate}
+  \item \textbf{Quét.} Robot rời trạm sạc, đi dọc hành lang, dừng trước từng cửa phòng và lập bản đồ bằng SLAM. Robot đến đủ 24 cửa trong 19 phút; sai số vị trí của SLAM không quá 0,08~m.
+  \item \textbf{Ghi tọa độ.} Robot định vị bằng AMCL trên bản đồ vừa quét, vào từng phòng và ghi tọa độ. Cả 24 phòng được ghi, sai số trung bình 0,07~m, lớn nhất 0,11~m.
+  \item \textbf{Lập bản đồ ngữ nghĩa.} Tọa độ ghi được thay cho tọa độ có sẵn, sau khi kiểm tra là ô trống và đi đến được. Cả 24 tọa độ đều đạt (Hình~\ref{fig:quet}).
+  \item \textbf{Nhận lệnh.} Robot gọi LLM trực tiếp, hỏi và di chuyển theo năm lệnh chốt trước khi chạy. Người dùng do một kịch bản đóng vai, luôn trả lời đúng.
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/ban_do_quet.pdf}
+\caption{Bản đồ robot tự quét và tọa độ 24 địa điểm. Vùng xám là phần chưa quét được; năm đích của Bảng~\ref{tab:field} được tô đậm.}
+\label{fig:quet}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Kết quả năm lệnh trên bản đồ tự quét (một lượt chạy).}
+\label{tab:field}
+\begin{tabular}{lllccc}
+\toprule
+Lệnh & Đích & Hiểu lệnh bằng & Số câu & Đúng phòng & Giây \\
+\midrule
+take me to the meeting room & Phòng họp D & LLM & 2 & Có & 226 \\
+I need to find a restroom & Nhà vệ sinh 2 & LLM & 1 & Có & 81 \\
+can you bring me to the library & Thư viện & TF-IDF & 0 & Có & 59 \\
+I have to print some documents & Phòng in 1 & TF-IDF & 1 & Có & 292 \\
+go to the lab please & PTN thị giác & TF-IDF & 1 & Có & 106 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Robot đến đúng phòng ở \textbf{cả năm lệnh}, hỏi trung bình một câu và di chuyển trung bình 153~s. Sai số định vị khi đến nơi không quá 0,12~m. Có ba điểm cần lưu ý:
+\begin{itemize}
+  \item \textbf{LLM chỉ xử lý hai lệnh đầu.} Ở ba lệnh sau, dịch vụ LLM từ chối vì hết hạn mức miễn phí, và hệ thống tự chuyển sang TF-IDF như thiết kế. Cơ chế dự phòng đã hoạt động, nhưng kết quả này chưa đủ để đánh giá LLM.
+  \item \textbf{Cấu hình Nav2 đã được chỉnh.} Với cấu hình mặc định, robot bị kẹt ở cửa của một số phòng. Phần này tăng khoảng cách an toàn quanh vật cản và đổi bộ điều khiển sang Regulated Pure Pursuit, nên không so sánh trực tiếp được với Mục~\ref{sec:cosan}.
+  \item \textbf{Quy mô nhỏ.} Mới có một lượt chạy với năm lệnh, và lệnh đầu tiên trùng câu chữ với một lệnh test.
+\end{itemize}
+
+\subsection{Bài học khi triển khai}
+\begin{itemize}
+  \item \textbf{Nên tách việc quét và việc ghi tọa độ.} Trong ba lần thử đầu, robot vừa quét vừa vào từng phòng, và bản đồ bị lệch 1,8--2,6~m sau khi ra khỏi một phòng nhỏ. Khi chỉ quét hành lang rồi mới ghi tọa độ, lỗi này không còn.
+  \item \textbf{Nên báo cáo riêng hai loại lỗi.} Chọn sai phòng là lỗi hội thoại, không đến được phòng là lỗi điều hướng. Trong mọi lượt chạy ở chương này, chỉ có lỗi loại thứ hai.
+\end{itemize}
