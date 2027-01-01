@@ -17,13 +17,10 @@
 \usepackage{xltabular}
 \usepackage{verbatim}
 \usepackage{seqsplit}
-\usepackage{float}
 \usepackage{subcaption}
 \usepackage{fancyhdr}
 \usepackage{indentfirst}
-\usepackage{siunitx}
 \usepackage{hyperref} % nạp một lần, sau cùng
-\sisetup{output-decimal-marker={,}}
 \setlength{\headheight}{15pt}
 \keepXColumns
 \makeatletter
@@ -49,7 +46,7 @@
 % ---- GHI CHÚ KHI VIẾT ----
 % Khi nộp bài: đổi \banthaotrue thành \banthaofalse để ẩn toàn bộ ghi chú.
 \newif\ifbanthao
-\banthaotrue
+\banthaofalse
 \newcommand{\ghichu}[1]{\ifbanthao\par\noindent{\small\color{blue!70!black}\textbf{[Cần viết]} #1\par}\fi}
 \newcommand{\chuaco}{\ifbanthao\textcolor{red}{chưa có}\else--\fi}
 
@@ -84,7 +81,7 @@
     {\fontsize{14pt}{17pt}\selectfont \textbf{BÁO CÁO BÀI TẬP LỚN CUỐI KỲ}}\\
     {\fontsize{14pt}{17pt}\selectfont \textbf{TƯƠNG TÁC NGƯỜI ROBOT}}\\[2.5cm]
 
-    {\fontsize{18pt}{24pt}\selectfont \textbf{LÀM RÕ Ý ĐỊNH ĐIỀU HƯỚNG CHO ROBOT DI ĐỘNG TURTLEBOT4 BẰNG CÂU HỎI CHỌN THEO INFORMATION GAIN KẾT HỢP MÔ HÌNH NGÔN NGỮ LỚN}\par}
+    {\fontsize{18pt}{24pt}\selectfont \textbf{LÀM RÕ Ý ĐỊNH ĐIỀU HƯỚNG CHO ROBOT DI ĐỘNG TURTLEBOT 4 BẰNG CÂU HỎI CHỌN THEO INFORMATION GAIN KẾT HỢP MÔ HÌNH NGÔN NGỮ LỚN}\par}
     \vspace{2.5cm}
 
     {\fontsize{14pt}{20pt}\selectfont\bfseries
@@ -107,7 +104,7 @@
 \input{chapters/abstract}
 \clearpage
 
-\setcounter{tocdepth}{1}
+\setcounter{tocdepth}{2}
 \tableofcontents
 
 \clearpage

@@ -3,9 +3,9 @@ PY ?= python
 WORKERS ?= 8
 RUN = $(shell $(PY) -m experiments.run_grid --split test --print-run-id 2>/dev/null)
 
-.PHONY: reproduce llm-dev llm-test validate calibrate grid analyze sensitivity tables test lint demo study sim clean-scratch
+.PHONY: reproduce llm-dev llm-test validate calibrate grid analyze sensitivity tables baselines report-assets report-pdf test lint demo study sim clean-scratch
 
-reproduce: validate calibrate grid analyze sensitivity tables
+reproduce: validate calibrate grid analyze sensitivity tables baselines report-assets
 	@echo "reproduced: results/$(RUN)"
 
 # Recording LLM responses (only for a new model, prompt, map or case file; the recorded ones are in
@@ -34,6 +34,22 @@ sensitivity:          ## exploratory, post-hoc
 
 tables:               ## report numbers -> REPORT_DRAFT.md results section
 	$(PY) -m experiments.report results/$(RUN)
+
+baselines:            ## post-hoc baselines (CLARA*, Ask-to-Act*, A-LLM, E-1) from cache
+	$(PY) -m experiments.run_baselines grid
+	$(PY) -m experiments.compare_papers
+
+report-assets:        ## LaTeX tables and figures in report/generated/ and report/figures/
+	$(PY) report/make_assets.py
+
+report-pdf:           ## compile report/IGBC4Nav_report.pdf and refresh docs/HRI_IGBC4Nav_report.zip
+	cd report && pdflatex -interaction=nonstopmode -halt-on-error -jobname=IGBC4Nav_report main.tex >/dev/null
+	cd report && bibtex IGBC4Nav_report >/dev/null
+	cd report && pdflatex -interaction=nonstopmode -halt-on-error -jobname=IGBC4Nav_report main.tex >/dev/null
+	cd report && pdflatex -interaction=nonstopmode -halt-on-error -jobname=IGBC4Nav_report main.tex >/dev/null
+	rm -f report/*.aux report/*.bbl report/*.blg report/*.log report/*.out report/*.toc report/*.fls report/*.fdb_latexmk
+	rm -f docs/HRI_IGBC4Nav_report.zip
+	cd report && zip -qr ../docs/HRI_IGBC4Nav_report.zip main.tex chapters figures generated
 
 test:
 	$(PY) -m pytest

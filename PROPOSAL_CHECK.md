@@ -54,8 +54,8 @@ dùng để chạy thêm một điều kiện đối chiếu."*
 
 ## Tài liệu tham khảo
 - [1] CLARA: thêm tập 9, số 2, trang 1059–1066.
-- [2] Ask-to-Act: có bài đúng tên, được nhận ở RO-MAN 2026, nhưng tôi chỉ tìm thấy bản tóm tắt trên trang trung gian.
-  Cần bổ sung tác giả. Đừng nhầm với arXiv:2504.00907, bài khác cũng dùng tên "Ask-to-Act".
+- [2] Ask-to-Act: đã cập nhật đầy đủ tác giả (E. A. Ogbadu, S. Lukin, C. Matuszek), hội nghị RO-MAN 2026,
+  trang 2476–2482 và DOI trong `report/chapters/references.bib` (không nhầm với arXiv:2504.00907).
 - [7] Đã xuất bản ở IEEE RO-MAN 2025, trang 649–656; nên trích bản này thay cho arXiv.
 - [11] Đúng: 16 người tham gia.
 - [12] OSDAG: mã arXiv và tên bài khớp; danh sách tác giả tôi chưa xác nhận được.
@@ -70,7 +70,7 @@ dùng để chạy thêm một điều kiện đối chiếu."*
 | A, B (6 thứ tự), C, D: 45 ca, 3 mức nhiễu, 20 seed, quét ngưỡng, bootstrap, McNemar | Xong, có kết quả |
 | LLM có schema, kiểm tra đầu ra, sinh lại, cache, quay về TF-IDF | Xong, chạy với Gemini (`gemini-3.5-flash-lite`) trên dev và test |
 | E, F và hai ablation (bỏ kiểm tra, bỏ danh sách địa điểm) | Xong, có kết quả |
-| LLM hiểu câu trả lời gõ tự do (demo, ROS node) | Có code và unit test, **chưa chạy với LLM thật** |
-| Nav2 trên bộ mô phỏng: 3 pose baseline, 10 ca | Chạy trong tòa nhà văn phòng mô phỏng 24 phòng; xem `results/sim/` |
+| LLM hiểu câu trả lời gõ tự do (demo, ROS node) | Xong; đã chạy với Gemini thật trong quy trình bản đồ tự quét (`results/field/`) |
+| Nav2 trên bộ mô phỏng: 3 pose baseline, 10 ca | Xong trên cả bản đồ có sẵn (`results/sim/`) và quy trình tự quét SLAM + AMCL (`results/field/`) |
 | Trang khảo sát, phân tích Wilcoxon | Xong; **chưa có người tham gia** |
 | TurtleBot4 thật | **Chưa chạy**; xem `REAL_ROBOT_TODO.md` |

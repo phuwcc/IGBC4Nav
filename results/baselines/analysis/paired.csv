@@ -1,4 +1,7 @@
 eps_level,pair,metric,diff,lo,hi
+low,E - CLARA-style,correct,0.351250,0.206667,0.500417
+low,E - CLARA-style,wrong,-0.272083,-0.419167,-0.147083
+low,E - CLARA-style,turns,0.378889,0.188889,0.585565
 low,E - AtA-prune,correct,0.047500,-0.024167,0.134594
 low,E - AtA-prune,wrong,-0.143333,-0.240427,-0.061667
 low,E - AtA-prune,turns,0.156667,0.065556,0.260370
@@ -11,12 +14,18 @@ low,E - A-LLM,turns,0.801111,0.603324,0.998898
 low,E - E-1q,correct,0.119167,0.034167,0.215833
 low,E - E-1q,wrong,0.000000,0.000000,0.000000
 low,E - E-1q,turns,0.156667,0.065556,0.260370
+low,E-1q - CLARA-style,correct,0.232083,0.068323,0.397094
+low,E-1q - CLARA-style,wrong,-0.272083,-0.419167,-0.147083
+low,E-1q - CLARA-style,turns,0.222222,0.088889,0.355556
 low,E-1q - AtA-prune,correct,-0.071667,-0.163344,0.015417
 low,E-1q - AtA-prune,wrong,-0.143333,-0.240427,-0.061667
 low,E-1q - AtA-prune,turns,0.000000,0.000000,0.000000
 low,E-1q - AtA-rerun,correct,-0.071667,-0.163344,0.015417
 low,E-1q - AtA-rerun,wrong,-0.143333,-0.240427,-0.061667
 low,E-1q - AtA-rerun,turns,0.000000,0.000000,0.000000
+mid,E - CLARA-style,correct,0.284167,0.145833,0.427510
+mid,E - CLARA-style,wrong,-0.203333,-0.339583,-0.078333
+mid,E - CLARA-style,turns,0.374815,0.190370,0.574083
 mid,E - AtA-prune,correct,0.028333,-0.031667,0.101250
 mid,E - AtA-prune,wrong,-0.122500,-0.205833,-0.052917
 mid,E - AtA-prune,turns,0.152593,0.066296,0.250000
@@ -29,12 +38,18 @@ mid,E - A-LLM,turns,0.797037,0.601852,0.989259
 mid,E - E-1q,correct,0.097500,0.026667,0.179583
 mid,E - E-1q,wrong,0.017083,0.006667,0.028750
 mid,E - E-1q,turns,0.152593,0.066296,0.250000
+mid,E-1q - CLARA-style,correct,0.186667,0.030000,0.344167
+mid,E-1q - CLARA-style,wrong,-0.220417,-0.360000,-0.094583
+mid,E-1q - CLARA-style,turns,0.222222,0.088889,0.355556
 mid,E-1q - AtA-prune,correct,-0.069167,-0.150833,0.007083
 mid,E-1q - AtA-prune,wrong,-0.139583,-0.232083,-0.062490
 mid,E-1q - AtA-prune,turns,0.000000,0.000000,0.000000
 mid,E-1q - AtA-rerun,correct,-0.069167,-0.150833,0.007083
 mid,E-1q - AtA-rerun,wrong,-0.139583,-0.232083,-0.062490
 mid,E-1q - AtA-rerun,turns,0.000000,0.000000,0.000000
+high,E - CLARA-style,correct,0.219583,0.088333,0.355844
+high,E - CLARA-style,wrong,-0.137083,-0.274594,-0.008333
+high,E - CLARA-style,turns,0.369630,0.189630,0.565194
 high,E - AtA-prune,correct,0.020000,-0.032500,0.083333
 high,E - AtA-prune,wrong,-0.112500,-0.188333,-0.047917
 high,E - AtA-prune,turns,0.147407,0.065556,0.240000
@@ -47,6 +62,9 @@ high,E - A-LLM,turns,0.791852,0.599259,0.981481
 high,E - E-1q,correct,0.080000,0.022073,0.147083
 high,E - E-1q,wrong,0.028750,0.012917,0.046250
 high,E - E-1q,turns,0.147407,0.065556,0.240000
+high,E-1q - CLARA-style,correct,0.139583,-0.009583,0.289583
+high,E-1q - CLARA-style,wrong,-0.165833,-0.306260,-0.035833
+high,E-1q - CLARA-style,turns,0.222222,0.088889,0.355556
 high,E-1q - AtA-prune,correct,-0.060000,-0.133750,0.009583
 high,E-1q - AtA-prune,wrong,-0.141250,-0.230417,-0.065417
 high,E-1q - AtA-prune,turns,0.000000,0.000000,0.000000

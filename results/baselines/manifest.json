@@ -8,13 +8,14 @@
   "source_sha256": "51d33872ab6dd475a4d9e6b27cc4c28486abc011ec540bc5a802ccc7e3319dfb"
  },
  "test_sha256": "bad8944b8f04b04a395581f84fb525860d3ceed4e6a85176450aab05e41de4b5",
- "n_rows": 32400,
- "runs_sha256": "e03952596e0fcd68b5d76948715fe2cb092d98be8184ae9a87ba8f3f39e0229e",
- "cache_sha256": "e36f9d53537ccb7537f5439a26a565e74e17b4c9b364da2138fce73da576eff5",
+ "n_rows": 40500,
+ "runs_sha256": "07fcee7185e5f5baecc35fe4830b1f0e44ee05997d1f1f3fa933d3258c6c743e",
+ "cache_sha256": "3ef0f1bb0bfe9e67fbc5315ed0cd4a9a04edd75428e659c81cd132164af81739",
  "n_samples": 15,
  "conditions": [
   "A-LLM",
   "E-1q",
+  "CLARA-style",
   "AtA-prune",
   "AtA-rerun"
  ],

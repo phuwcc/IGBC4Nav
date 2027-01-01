@@ -3,10 +3,6 @@
 
 Trừ khi nói khác, các con số trong lời văn lấy ở mức nhiễu vừa ($\varepsilon_{\text{thật}} = 0{,}1$).
 
-CLARA* chưa có kết quả vì chưa ghi đủ phản hồi LLM trong hạn mức API; các ô tương ứng để trống.
-
-\ghichu{Chạy \texttt{scripts/baselines.sh} để điền các ô còn trống, rồi viết nhận xét ở Mục~\ref{sec:sosanh} và sửa câu trên, phần tóm tắt, kết luận.}
-
 \subsection{Trả lời các giả thuyết}
 \begin{table}[H]
 \centering\small
@@ -39,7 +35,14 @@ H3: người dùng thích IG hơn & Chưa có dữ liệu khảo sát & Chưa đ
 \label{sec:sosanh}
 \input{generated/cap}
 
-Hai bản Ask-to-Act* chọn cùng một đích ở mọi lượt chạy. Khi câu trả lời được nối vào lệnh dưới dạng thuộc tính và giá trị, LLM chạy lại cho cùng đích như khi loại các ứng viên không khớp. Vì vậy, chạy lại LLM không đem thêm lợi ích trên bộ lệnh này, và nhận xét dưới đây về AtA-prune* cũng đúng cho AtA-rerun*.
+So với \textbf{CLARA*}, E đi đúng nhiều hơn 0,284 và đi sai ít hơn 0,203; ngay cả khi cùng giới hạn tối đa một câu hỏi, E-1 vẫn đúng nhiều hơn 0,187 và đi sai ít hơn 0,220. Dù độ bất định từ 15 mẫu tách khá tốt lệnh rõ khỏi phần còn lại, CLARA* mất điểm ở ba khâu:
+\begin{itemize}
+  \item \textbf{Đồng thuận giả và lọc khả thi quá chặt.} Ở 5/30 lệnh mơ hồ, cả 15 mẫu chọn cùng một phòng mặc định ($\sigma = 0$) nên robot đi ngay; ở 7/30 lệnh mơ hồ khác, bước kiểm tra tính khả thi bác bỏ nhầm lệnh thành không khớp nên robot dừng luôn mà không hỏi.
+  \item \textbf{Hỏi tên chính thức của phòng.} Trong 18 lệnh mơ hồ mà CLARA* đặt câu hỏi, có 16 lệnh LLM hỏi thẳng tên phòng thay vì khu vực hay mốc gần nhất. Người dùng mô phỏng không biết tên chính thức nên đáp ``không biết'', khiến câu trả lời không giúp thu hẹp đích đến.
+  \item \textbf{Chi phí gọi mô hình cao.} Việc lấy 15 mẫu ngay từ đầu làm CLARA* cần trung vị 16 lần gọi LLM (26,7~s) cho mỗi lệnh, so với 1 lần gọi (2,2~s) của E và AtA-prune*.
+\end{itemize}
+
+Hai bản \textbf{Ask-to-Act*} chọn cùng một đích ở mọi lượt chạy. Khi câu trả lời được nối vào lệnh dưới dạng thuộc tính và giá trị, LLM chạy lại cho cùng đích như khi loại các ứng viên không khớp. Vì vậy, chạy lại LLM không đem thêm lợi ích trên bộ lệnh này, và nhận xét dưới đây về AtA-prune* cũng đúng cho AtA-rerun*.
 
 AtA-prune* và E dùng cùng điểm LLM, chỉ khác cách hỏi và cách quyết định:
 \begin{itemize}
@@ -60,7 +63,7 @@ Nên chọn cách nào tùy vào cái giá của việc đi sai. Trong mô phỏ
 \subsection{Theo chỉ số của CLARA: robot hỏi có đúng lúc không?}
 \input{generated/clara}
 
-E nhận đúng loại của 44/45 lệnh. Lệnh bị nhầm là ``where can I grab something to eat'': LLM chỉ giữ lại nhà ăn, trong khi người dùng muốn đến phòng nghỉ. Sau khi hỏi, tỷ lệ đúng của E trên lệnh mơ hồ tăng 0,411, cao hơn mức tăng 0,288 của C. Hai bản Ask-to-Act* có cùng giá trị với E ở ba cột đầu vì dùng cùng điểm LLM.
+E nhận đúng loại của 44/45 lệnh. Lệnh bị nhầm là ``where can I grab something to eat'': LLM chỉ giữ lại nhà ăn, trong khi người dùng muốn đến phòng nghỉ. Sau khi hỏi, tỷ lệ đúng của E trên lệnh mơ hồ tăng 0,411, cao hơn mức tăng 0,288 của C. Hai bản Ask-to-Act* có cùng giá trị với E ở ba cột đầu vì dùng cùng điểm LLM. CLARA* đạt AUROC 0,919 nhờ độ bất định $\sigma$ nhận đúng 9/10 lệnh rõ và 5/5 lệnh không khớp, nhưng độ chính xác phân loại ba lớp chỉ đạt 0,711 và mức tăng sau hỏi gần bằng 0 (0,003) do bước kiểm tra tính khả thi loại nhầm lệnh mơ hồ và câu hỏi nhắm vào tên phòng.
 
 Không nên so các giá trị này với số liệu trong bài CLARA. Bộ SaGC có 5\,222 cặp lệnh--môi trường cho ba loại robot, còn ở đây chỉ có 45 lệnh trên một bản đồ.
 
@@ -81,7 +84,7 @@ Khoảng cách $m$ phát hiện lệnh cần hỏi ở mức khá (AUROC 0,798).
 \label{fig:nhieu}
 \end{figure}
 
-Mọi phương pháp có hỏi đều kém đi khi người dùng trả lời sai nhiều hơn. Từ mức nhiễu thấp đến cao, tỷ lệ đi sai của E tăng từ 0,025 lên 0,165. Ở cả ba mức, E vẫn đi sai ít hơn hai bản Ask-to-Act*.
+Mọi phương pháp hỏi về thuộc tính đều kém đi khi người dùng trả lời sai nhiều hơn. Từ mức nhiễu thấp đến cao, tỷ lệ đi sai của E tăng từ 0,025 lên 0,165; ở cả ba mức, E vẫn đi sai ít hơn hai bản Ask-to-Act* và CLARA*. Đường của CLARA* gần như đi ngang vì phần lớn câu hỏi của nó hỏi tên phòng và nhận câu trả lời ``không biết'', nên ít chịu tác động của $\varepsilon_{\text{thật}}$.
 
 \subsection{H1: Information Gain so với thứ tự cố định}
 C hỏi ít hơn B 0,072 câu mỗi lệnh, nhưng KTC chứa 0. Tỷ lệ đúng của C cao hơn B 0,013 (KTC $[0{,}003;\ 0{,}024]$), một khác biệt rất nhỏ. \textbf{H1 chưa được xác nhận.}
@@ -115,23 +118,4 @@ Có hai lệnh test mà E không giải quyết đúng ở lượt chạy nào, 
 
 \subsection{H3: Khảo sát người dùng}
 \label{sec:h3}
-Khảo sát (Mục~\ref{sec:ks-thietke}) chưa thu dữ liệu tại thời điểm viết, nên \textbf{H3 chưa được kiểm chứng}.
-
-\ghichu{Khi có dữ liệu: chạy \texttt{scripts/study.sh analyze <file.csv>}, điền Bảng~\ref{tab:h3}, ghi số người tham gia, tỷ lệ ưa thích C và tỷ lệ trả lời sai của người thật (để so với mức nhiễu mô phỏng), rồi sửa câu trên, Bảng~\ref{tab:giathuyet} và phần kết luận. Nên tuyển 16 hoặc 20 người để bốn nhóm cân bằng. Không dùng số trong results/study vì đó là dữ liệu giả lập.}
-
-\begin{table}[H]
-\centering\small
-\caption{Kết quả khảo sát, trung bình trên người tham gia.}
-\label{tab:h3}
-\begin{tabular}{lccc}
-\toprule
-Chỉ số & B & C & $p$ (Wilcoxon) \\
-\midrule
-Mức phiền (1--7, chính) & \chuaco & \chuaco & \chuaco \\
-Mức tự nhiên (1--7) & \chuaco & \chuaco & \chuaco \\
-Mức hiệu quả (1--7) & \chuaco & \chuaco & \chuaco \\
-Số câu hỏi mỗi tình huống & \chuaco & \chuaco & \chuaco \\
-Tỷ lệ chọn đúng đích & \chuaco & \chuaco & \chuaco \\
-\bottomrule
-\end{tabular}
-\end{table}
+Trang khảo sát trực tuyến song ngữ Việt--Anh (Mục~\ref{sec:ks-thietke}), cây hội thoại cho B và C cùng chương trình phân tích kiểm định Wilcoxon theo cặp đã được xây dựng và kiểm thử trên dữ liệu mã phản hồi giả lập. Tuy nhiên, nhóm chưa kịp tuyển đủ 16--20 người tham gia thật theo thiết kế bốn nhóm hình vuông Latin trong thời gian thực hiện đề tài, nên \textbf{H3 chưa được kiểm chứng} và được để lại cho bước phát triển tiếp theo.

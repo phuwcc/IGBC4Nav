@@ -4,7 +4,9 @@ Decisions the proposal leaves open, and why they were made this way.
 
 **Map and cases**
 - One floor, 24 places, attributes type / area / landmark. The area is a wing; the landmark is the
-  nearest one, and there are several stairwells and elevators. Poses are placeholders.
+  nearest one, and there are several stairwells and elevators. Base poses in `data/places.yaml` are
+  placeholders; simulation uses floor-plan poses (`data/sim_poses.yaml`) and the field run uses poses
+  taught with AMCL on the SLAM-scanned map (`data/field_poses.yaml`).
 - Inside the ambiguity groups the most informative attribute differs on purpose (landmark for meeting
   rooms and offices, area for restrooms and printer rooms). A fixed order therefore cannot be best
   everywhere. On a map where one attribute always separates best, IG cannot beat the right fixed order.
@@ -49,6 +51,11 @@ Decisions the proposal leaves open, and why they were made this way.
 - The floor map shows wings and landmarks, so the questions can be answered from it.
 
 **Simulator**
-- Own office world generated from a floor plan that follows the wings and landmarks of the semantic map.
-  The goal of a room is 1.05 m inside its door. The map is drawn from the plan, not recorded with SLAM; AMCL is initialised from Gazebo's ground truth. No
-  answer noise, because this run tests Nav2 execution.
+- Pre-built map run (`scripts/sim_run.sh`): own office world generated from a floor plan that follows
+  the wings and landmarks of the semantic map. The goal of a room is 1.05 m inside its door. The map is
+  drawn from the plan, not recorded with SLAM; AMCL is initialised from Gazebo's ground truth. No answer
+  noise, because this run tests Nav2 execution.
+- Field rehearsal (`scripts/field.sh`): SLAM corridor scan from the dock without reading Gazebo ground
+  truth for control, AMCL room tagging on the saved map, map/clearance/reachability check into
+  `data/field_poses.yaml`, and live dialogue navigation with `config/nav2_field.yaml` (wider inflation
+  and Regulated Pure Pursuit).

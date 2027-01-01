@@ -5,7 +5,7 @@
 Đề tài đã xây dựng một hệ thống giúp TurtleBot~4 làm rõ đích đến trước khi di chuyển, và đánh giá nó theo hai công trình CLARA và Ask-to-Act. Trả lời cho ba câu hỏi ban đầu:
 \begin{itemize}
   \item \textbf{Khi nào nên hỏi?} Khi còn từ hai đích hợp lý trở lên. Cách này đưa tỷ lệ đi sai từ 50,0\% (LLM chọn ngay) xuống 9,8\%, với 0,80 câu hỏi mỗi lệnh. Robot cũng nên được phép \emph{không đi} khi hỏi xong vẫn chưa chắc: nhờ vậy, tỷ lệ đi sai chưa bằng một nửa so với hai bản cài lại Ask-to-Act.
-  \item \textbf{Nên hỏi gì?} Hỏi theo IG đạt mức của thứ tự cố định tốt nhất mà không cần biết trước thứ tự đó. Tuy nhiên, chưa có bằng chứng rõ ràng rằng IG hỏi ít hơn (H1).
+  \item \textbf{Nên hỏi gì?} Hỏi về các thuộc tính có trên bản đồ (khu vực, mốc gần nhất, loại phòng) thay vì để LLM tự hỏi tên chính thức của phòng giúp tránh tình trạng người dùng không trả lời được như ở F và CLARA*. Giữa các thuộc tính đó, chọn theo IG đạt mức của thứ tự cố định tốt nhất mà không cần biết trước thứ tự, nhưng chưa có bằng chứng rõ ràng rằng IG hỏi ít hơn (H1).
   \item \textbf{Dùng câu trả lời ra sao?} Với tối đa hai câu hỏi, cập nhật Bayes và lọc cứng cho kết quả như nhau (H2 không được xác nhận).
 \end{itemize}
 Cảm nhận của người dùng (H3) chưa được kiểm chứng. Trong mô phỏng, hệ thống chạy trọn vẹn từ câu lệnh đến khi robot tới nơi, kể cả trên bản đồ do robot tự quét.

@@ -3,7 +3,6 @@
 import builtins
 import io
 import re
-import runpy
 import sys
 from pathlib import Path
 
@@ -80,6 +79,8 @@ def test_calibration_never_opens_test_split(tmp_path, monkeypatch):
 
 
 def test_calibrate_refuses_test_split(monkeypatch):
+    import experiments.calibrate as cal
+
     monkeypatch.setattr(sys, "argv", ["calibrate", "--dev", "data/test.json"])
     with pytest.raises(SystemExit):
-        runpy.run_module("experiments.calibrate", run_name="__main__")
+        cal.main()

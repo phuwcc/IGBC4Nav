@@ -64,7 +64,9 @@ Differences are paired by command, with 95% bootstrap confidence intervals:
 - **Bayesian updating is not better than hard filtering here.** C and D are equally accurate. With at most two
   questions, neither recovers from a wrong answer.
 
-Full tables, all noise levels and threats to validity are in [REPORT_DRAFT.md](REPORT_DRAFT.md).
+Full tables, all noise levels and threats to validity are in [REPORT_DRAFT.md](REPORT_DRAFT.md), and the
+complete Vietnamese report (including `A-LLM`, `E-1` and the `CLARA*` / `Ask-to-Act*` re-implementations)
+is in [report/IGBC4Nav_report.pdf](report/IGBC4Nav_report.pdf).
 
 ## Installation
 
@@ -95,9 +97,11 @@ New commands need an LLM (see [Using another LLM](#using-another-llm)). Without 
 scripts/reproduce.sh
 ```
 
-This validates the cases, tunes on the development set, runs the test grid and rebuilds the tables, figures
-and report. All LLM responses are stored in `data/llm_cache/`, so no API key is needed. The test run refuses
-to start if the parameters, prompts, map or test cases differ from the frozen versions.
+This validates the cases, tunes on the development set, runs the test grid and the post-hoc baselines
+(`CLARA*`, `Ask-to-Act*`, `A-LLM`, `E-1`), and rebuilds the tables, figures and report assets. All LLM
+responses are stored in `data/llm_cache/`, so no API key is needed. The test run refuses to start if the
+parameters, prompts, map or test cases differ from the frozen versions. To recompile the LaTeX PDF report,
+run `make report-pdf`.
 
 ### Using another LLM
 
@@ -239,6 +243,7 @@ scripts/study.sh analyze path/to/form.csv        # analyse a Google Forms export
 | `config/` | Model, experiment, LLM and simulator settings |
 | `sim_world/` | Generated office world and navigation map |
 | `study/` | Online study and its analysis |
+| `report/` | Vietnamese final report (LaTeX source, generated tables/figures and PDF) |
 | `results/` | Tables, figures and run manifests |
 | `scripts/` | Entry points used above |
 
