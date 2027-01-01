@@ -7,6 +7,7 @@ configuration only and has NOT been tested on a robot.
 from __future__ import annotations
 
 import math
+import threading
 import time
 from dataclasses import dataclass
 from typing import Protocol
@@ -36,6 +37,10 @@ class GoalExecutor(Protocol):
         """Send a goal and block until it finishes (or times out)."""
         ...
 
+    def cancel(self) -> bool:
+        """Cancel an in-flight goal, if any."""
+        ...
+
     def close(self) -> None:
         """Release resources."""
         ...
@@ -47,11 +52,17 @@ class FakeExecutor:
     def __init__(self, params: ExecutorParams | None = None) -> None:
         self.params = params or ExecutorParams()
         self.sent: list[tuple[str, Pose2D]] = []
+        self.canceled: int = 0
 
     def execute(self, place_id: str, pose: Pose2D) -> NavResult:
         """Record the goal and report success."""
         self.sent.append((place_id, pose))
         return NavResult("succeeded", 0.0)
+
+    def cancel(self) -> bool:
+        """Record a cancel request."""
+        self.canceled += 1
+        return False
 
     def close(self) -> None:
         """Nothing to release."""
@@ -102,10 +113,15 @@ class Nav2Executor:
         self.node = node
         self.action_name = action_topic(params.namespace, params.action_name)
         self._client = ActionClient(node, NavigateToPose, self.action_name)
+        self._lock = threading.Lock()
+        self._active_handle: object | None = None
+        self._cancel_event = threading.Event()
 
-    def _spin_until(self, future: object, timeout: float) -> bool:
+    def _spin_until(self, future: object, timeout: float, abort_on_cancel: bool = False) -> bool:
         end = time.monotonic() + timeout
         while not future.done():  # type: ignore[attr-defined]
+            if abort_on_cancel and self._cancel_event.is_set():
+                return False
             remaining = end - time.monotonic()
             if remaining <= 0:
                 return False
@@ -116,8 +132,9 @@ class Nav2Executor:
         return True
 
     def execute(self, place_id: str, pose: Pose2D) -> NavResult:
-        """Send a NavigateToPose goal; cancel it on timeout."""
+        """Send a NavigateToPose goal; cancel it on timeout or operator cancel."""
         t0 = time.monotonic()
+        self._cancel_event.clear()
         if not self._client.wait_for_server(timeout_sec=self.params.server_wait_s):
             return NavResult("unavailable", 0.0, "NavigateToPose server not available")
         goal = self._msg.Goal()
@@ -134,18 +151,41 @@ class Nav2Executor:
         handle = send.result()
         if handle is None or not handle.accepted:
             return NavResult("rejected", time.monotonic() - t0, "goal rejected")
-        res_f = handle.get_result_async()
-        if not self._spin_until(res_f, self.params.timeout_s):
-            cancel = handle.cancel_goal_async()
-            self._spin_until(cancel, 5.0)
-            return NavResult("timeout", time.monotonic() - t0, f"timeout {self.params.timeout_s}s")
-        res = res_f.result()
-        status = _STATUS.get(int(res.status), f"status_{int(res.status)}")
-        err = "" if status == "succeeded" else f"nav2 status {int(res.status)}"
-        return NavResult(status, time.monotonic() - t0, err)
+        with self._lock:
+            self._active_handle = handle
+        try:
+            res_f = handle.get_result_async()
+            if not self._spin_until(res_f, self.params.timeout_s, abort_on_cancel=True):
+                cancel_f = handle.cancel_goal_async()
+                self._spin_until(cancel_f, 5.0)
+                if self._cancel_event.is_set():
+                    return NavResult("canceled", time.monotonic() - t0, "canceled by operator")
+                return NavResult(
+                    "timeout", time.monotonic() - t0, f"timeout {self.params.timeout_s}s"
+                )
+            res = res_f.result()
+            status = _STATUS.get(int(res.status), f"status_{int(res.status)}")
+            err = "" if status == "succeeded" else f"nav2 status {int(res.status)}"
+            return NavResult(status, time.monotonic() - t0, err)
+        finally:
+            with self._lock:
+                if self._active_handle is handle:
+                    self._active_handle = None
+
+    def cancel(self) -> bool:
+        """Request cancellation of the active Nav2 goal, if one is in flight."""
+        self._cancel_event.set()
+        with self._lock:
+            handle = self._active_handle
+        if handle is None:
+            return False
+        cancel_f = handle.cancel_goal_async()  # type: ignore[attr-defined]
+        self._spin_until(cancel_f, 3.0)
+        return True
 
     def close(self) -> None:
-        """Destroy the client (and the node if we own it)."""
+        """Cancel any active goal, then destroy the client (and the node if we own it)."""
+        self.cancel()
         self._client.destroy()
         if self._own_node:
             self.node.destroy_node()

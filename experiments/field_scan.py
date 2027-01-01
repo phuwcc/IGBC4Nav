@@ -50,9 +50,15 @@ def main() -> None:
     ap.add_argument("--map", default="maps/field_office", help="map_saver output stem")
     ap.add_argument("--out", default="results/field")
     ap.add_argument("--leg-timeout", type=float, default=300.0, help="wall seconds per Nav2 goal")
-    ap.add_argument("--real", action="store_true", help="real robot: wall time, no ground truth")
+    ap.add_argument("--real", action="store_true", help="not supported (sim floor-plan route)")
     ap.add_argument("--no-dock", action="store_true")
     args = ap.parse_args()
+    if args.real:
+        raise SystemExit(
+            "refusing --real: field_scan drives waypoints hardcoded to the simulated office "
+            "floor plan. On a real robot, drive with the joystick during SLAM and run "
+            "'python -m experiments.field_tag dock/pre_dock' (see REAL_ROBOT_TODO.md)."
+        )
 
     out = ensure_dir(resolve(args.out))
     ensure_dir(resolve(args.map).parent)

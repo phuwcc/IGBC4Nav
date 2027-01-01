@@ -30,6 +30,7 @@ from clarify_nav.policy import condition_by_name
 from clarify_nav.runner import Grounders, case_rng, run_case
 from clarify_nav.semantic_map import load_map, load_pose_overlay
 from clarify_nav.user_sim import SimulatedUser
+from experiments.field_common import check_real_network
 from experiments.run_grid import git_commit, verify_frozen
 
 # fixed before running: 6 ambiguous (one per place group + one cross-type), 3 clear, 1 no match
@@ -122,42 +123,68 @@ def prepare_sim(
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--cases", nargs="*", default=list(SUBSET))
+    ap.add_argument("--cases-file", default="data/test.json")
+    ap.add_argument("--config", default=None, help="model config YAML (e.g. config/real.yaml)")
     ap.add_argument("--eps-true", type=float, default=0.0)
     ap.add_argument("--p-unknown", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--executor", default="config/executor_sim.yaml")
-    ap.add_argument("--poses", default="data/sim_poses.yaml")
+    ap.add_argument("--executor", default=None)
+    ap.add_argument("--poses", default=None)
     ap.add_argument(
         "--initial",
         type=float,
         nargs=3,
         default=None,
-        help="AMCL initial pose x y yaw (default: Gazebo ground truth)",
+        help="AMCL initial pose x y yaw (default: Gazebo ground truth in sim; skipped with --real)",
     )
     ap.add_argument("--world", default="office")
-    ap.add_argument("--out", default="results/sim")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--condition", default=None, help="default: E, or C without LLM responses")
     ap.add_argument("--repeats", type=int, default=1, help="run the case list this many times")
     ap.add_argument("--baseline", action="store_true", help="three goals, no dialogue")
+    ap.add_argument("--real", action="store_true", help="real robot: no Gazebo setup, label 'real'")
     ap.add_argument("--dry-run", action="store_true", help="fake executor, no ROS")
     args = ap.parse_args()
 
-    fz = verify_frozen(resolve("data/frozen_params.yaml"), "test")
-    cfg = load_config(frozen=True, executor_path=args.executor)
-    smap = load_map(cfg.map_path).with_poses(load_pose_overlay(args.poses))
-    grounders = Grounders(smap, cfg, LLMClient(cfg.llm, cache_only=True))
+    exec_path = args.executor or (
+        "config/executor_real.yaml" if args.real else "config/executor_sim.yaml"
+    )
+    poses_path = args.poses or ("data/real_poses.yaml" if args.real else "data/sim_poses.yaml")
+    out_path = args.out or ("results/real" if args.real else "results/sim")
+    cfg_path = args.config
+    if cfg_path is None and args.real and resolve("data/real_places.yaml").exists():
+        cfg_path = "config/real.yaml"
+
+    if not args.real and cfg_path is None and args.cases_file == "data/test.json":
+        fz = verify_frozen(resolve("data/frozen_params.yaml"), "test")
+    else:
+        import yaml
+
+        fz = yaml.safe_load(resolve("data/frozen_params.yaml").read_text())
+    cfg = load_config(cfg_path, frozen=True, executor_path=exec_path)
+    if cfg.executor.kind == "real" and not args.real and not args.dry_run:
+        raise SystemExit("pass --real explicitly when using a real-robot executor config")
+    if args.real and cfg.executor.kind != "real" and not args.dry_run:
+        raise SystemExit(f"--real requires executor.kind == 'real', got {cfg.executor.kind!r}")
+    smap = load_map(cfg.map_path).with_poses(load_pose_overlay(poses_path))
+    grounders = Grounders(smap, cfg, LLMClient(cfg.llm, cache_only=not args.real))
     cond = condition_by_name(args.condition or ("E" if fz["llm_recorded"] else "C"))
-    by_id = {c.id: c for c in load_cases("data/test.json")}
+    by_id = {c.id: c for c in load_cases(args.cases_file)}
     cases = [by_id[i] for i in args.cases]
     notes: list[str] = []
     if args.dry_run:
         executor = FakeExecutor(replace(cfg.executor, kind="fake"))
-        label = "simulation-dryrun(fake executor)"
+        label = "real-dryrun(fake executor)" if args.real else "simulation-dryrun(fake executor)"
+    elif args.real:
+        check_real_network()
+        notes.append("real robot: operator localized in RViz and undocked beforehand")
+        executor = make_executor(cfg.executor)
+        label = "real"
     else:
         notes += prepare_sim(tuple(args.initial) if args.initial else None, args.world)
         executor = make_executor(cfg.executor)
         label = "simulation"
-    out = resolve(args.out)
+    out = resolve(out_path)
     out.mkdir(parents=True, exist_ok=True)
     if args.baseline:
         rows = []
@@ -215,7 +242,8 @@ def main() -> None:
         )
         rows.append(row)
     executor.close()
-    stem = "runs_sim_dryrun" if args.dry_run else "runs_sim"
+    base_stem = "runs_real" if args.real else "runs_sim"
+    stem = f"{base_stem}_dryrun" if args.dry_run else base_stem
     df = pd.DataFrame(rows)
     df.to_csv(out / f"{stem}.csv", index=False)
     sent = df[df.nav_status != "not_sent"]
@@ -232,14 +260,18 @@ def main() -> None:
         "label": label,
         "cases": args.cases,
         "executor": cfg.executor.__dict__,
-        "poses": args.poses,
+        "poses": poses_path,
         "condition": cond.name,
         "repeats": args.repeats,
         "frozen_policy": fz["policy"],
         "notes": notes,
         "git_commit": git_commit(),
         "summary": summary,
-        "disclaimer": "Simulator results only. No real-robot run was performed.",
+        "disclaimer": (
+            "Real TurtleBot 4 run."
+            if args.real and not args.dry_run
+            else "Simulator / dry-run results only. No real-robot run was performed."
+        ),
     }
     (out / f"manifest_{stem}.json").write_text(json.dumps(manifest, indent=1, default=str) + "\n")
     print(json.dumps(summary, indent=1))

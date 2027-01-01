@@ -17,6 +17,7 @@ result (pose error of the tags, which room the robot ended in); no step uses it 
 from __future__ import annotations
 
 import math
+import os
 import sys
 import threading
 import time
@@ -24,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from clarify_nav.config import REPO_ROOT
+from clarify_nav.nav_client import action_topic
 
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import build_office  # noqa: E402  (building plan: rooms, doors)
@@ -185,10 +187,23 @@ def room_at(x: float, y: float) -> str:
     return ""
 
 
+def check_real_network() -> None:
+    """Refuse to talk to a real robot while the simulator's loopback-only DDS profile is set."""
+    prof = os.environ.get("FASTRTPS_DEFAULT_PROFILES_FILE", "")
+    if prof.endswith("fastdds_udp.xml"):
+        raise SystemExit(
+            "refusing real-robot mode: FASTRTPS_DEFAULT_PROFILES_FILE points to "
+            f"{prof} (loopback-only simulator DDS). Run 'export SIM_NET=0; "
+            "unset FASTRTPS_DEFAULT_PROFILES_FILE' before connecting to a real robot."
+        )
+
+
 class Robot:
     """rclpy handle: TF pose in the map frame, Nav2 goals, undock / dock. Spins in a thread."""
 
-    def __init__(self, use_sim_time: bool = True, name: str = "field_robot") -> None:
+    def __init__(
+        self, use_sim_time: bool = True, name: str = "field_robot", namespace: str = ""
+    ) -> None:
         import rclpy
         import tf2_ros
         from rclpy.executors import MultiThreadedExecutor
@@ -198,8 +213,17 @@ class Robot:
             rclpy.init()
         self.rclpy = rclpy
         self.sim = use_sim_time
+        self.ns = namespace.strip("/")
+        cli_args = (
+            ["--ros-args", "-r", f"/tf:=/{self.ns}/tf", "-r", f"/tf_static:=/{self.ns}/tf_static"]
+            if self.ns
+            else None
+        )
         self.node = rclpy.create_node(
-            name, parameter_overrides=[Parameter("use_sim_time", value=use_sim_time)]
+            name,
+            namespace=f"/{self.ns}" if self.ns else "",
+            cli_args=cli_args,
+            parameter_overrides=[Parameter("use_sim_time", value=use_sim_time)],
         )
         self._clients: dict = {}
         self.tf = tf2_ros.Buffer()
@@ -241,11 +265,15 @@ class Robot:
     def nodes(self) -> list[str]:
         return self.node.get_node_names()
 
+    def _ns_path(self, rel: str) -> str:
+        rel = rel.lstrip("/")
+        return f"/{self.ns}/{rel}" if self.ns else f"/{rel}"
+
     def lifecycle_state(self, name: str) -> str:
         """Lifecycle state label of node ``name`` ("" if it does not answer)."""
         from lifecycle_msgs.srv import GetState
 
-        cli = self.node.create_client(GetState, f"/{name}/get_state")
+        cli = self.node.create_client(GetState, self._ns_path(f"{name}/get_state"))
         try:
             if not cli.wait_for_service(timeout_sec=2.0):
                 return ""
@@ -266,7 +294,7 @@ class Robot:
             "unconfigured": Transition.TRANSITION_CONFIGURE,
             "inactive": Transition.TRANSITION_ACTIVATE,
         }
-        cli = self.node.create_client(ChangeState, f"/{name}/change_state")
+        cli = self.node.create_client(ChangeState, self._ns_path(f"{name}/change_state"))
         try:
             for _ in range(6):
                 state = self.lifecycle_state(name)
@@ -360,17 +388,19 @@ class Robot:
         g.pose.header.frame_id = "map"
         g.pose.pose.position.x, g.pose.pose.position.y = float(x), float(y)
         g.pose.pose.orientation.z, g.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
-        return self._action(NavigateToPose, "navigate_to_pose", g, timeout)[0]
+        return self._action(NavigateToPose, action_topic(self.ns, "navigate_to_pose"), g, timeout)[
+            0
+        ]
 
     def undock(self) -> str:
         from irobot_create_msgs.action import Undock
 
-        return self._action(Undock, "undock", Undock.Goal(), 60.0)[0]
+        return self._action(Undock, action_topic(self.ns, "undock"), Undock.Goal(), 60.0)[0]
 
     def dock(self) -> str:
         from irobot_create_msgs.action import Dock
 
-        status, r = self._action(Dock, "dock", Dock.Goal(), 120.0)
+        status, r = self._action(Dock, action_topic(self.ns, "dock"), Dock.Goal(), 120.0)
         return f"{status} (is_docked={r.result.is_docked})" if r is not None else status
 
     def set_initial_pose(self, pose: tuple[float, float, float], cov_xy: float = 0.05) -> None:
@@ -378,7 +408,9 @@ class Robot:
         from geometry_msgs.msg import PoseWithCovarianceStamped
         from std_srvs.srv import Empty
 
-        pub = self.node.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
+        pub = self.node.create_publisher(
+            PoseWithCovarianceStamped, self._ns_path("initialpose"), 10
+        )
         m = PoseWithCovarianceStamped()
         m.header.frame_id = "map"
         m.pose.pose.position.x, m.pose.pose.position.y = pose[0], pose[1]
@@ -389,7 +421,7 @@ class Robot:
         for _ in range(5):
             pub.publish(m)
             time.sleep(0.5)
-        cli = self.node.create_client(Empty, "request_nomotion_update")
+        cli = self.node.create_client(Empty, self._ns_path("request_nomotion_update"))
         if cli.wait_for_service(timeout_sec=5.0):
             for _ in range(15):
                 self._wait(cli.call_async(Empty.Request()), 2.0)

@@ -29,6 +29,7 @@ from clarify_nav.config import load_config, resolve
 from clarify_nav.semantic_map import load_map
 from experiments.field_common import (
     Robot,
+    check_real_network,
     ensure_dir,
     ground_truth,
     rel_to,
@@ -37,8 +38,8 @@ from experiments.field_common import (
 )
 from experiments.run_grid import git_commit
 
-#: Fixed before the run. Each command is new (not in dev/test), the target is the room the
-#: operator has in mind and answers about. Order = the robot's route through the floor.
+#: Fixed before the run. Four commands are new; the first reuses the wording of t01 for a different
+#: target room. Order = the robot's route through the floor.
 COMMANDS = (
     ("take me to the meeting room", "meeting_room_d"),
     ("I need to find a restroom", "restroom_2"),
@@ -63,32 +64,62 @@ def answer_text(attr: str, place, smap) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--poses", default="data/field_poses.yaml")
-    ap.add_argument("--executor", default="config/executor_field.yaml")
-    ap.add_argument("--out", default="results/field")
+    ap.add_argument("--config", default=None, help="model config YAML (e.g. config/real.yaml)")
+    ap.add_argument("--poses", default=None)
+    ap.add_argument("--executor", default=None)
+    ap.add_argument("--namespace", default="", help="robot namespace (e.g. /robot1)")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--condition", default="E")
     ap.add_argument("--command-timeout", type=float, default=900.0, help="wall s per command")
     ap.add_argument("--real", action="store_true", help="real robot: wall time, no ground truth")
+    ap.add_argument(
+        "--skip-dock-init",
+        action="store_true",
+        help="skip automatic /initialpose + undock (operator already localized and undocked)",
+    )
     ap.add_argument("--no-dock", action="store_true")
     args = ap.parse_args()
 
+    if args.real:
+        check_real_network()
+    poses_path = args.poses or ("data/real_poses.yaml" if args.real else "data/field_poses.yaml")
+    exec_path = args.executor or (
+        "config/executor_real.yaml" if args.real else "config/executor_field.yaml"
+    )
+    out_path = args.out or ("results/real_field" if args.real else "results/field")
+    cfg_path = args.config
+    if cfg_path is None and args.real and resolve("data/real_places.yaml").exists():
+        cfg_path = "config/real.yaml"
+    llm_cache = (
+        "data/llm_cache/real_field_gemini.jsonl"
+        if args.real
+        else "data/llm_cache/field_gemini.jsonl"
+    )
+
     from std_msgs.msg import String
 
-    out = ensure_dir(resolve(args.out))
-    sem = yaml.safe_load(resolve(args.poses).read_text())
-    smap = load_map(load_config().map_path)
+    out = ensure_dir(resolve(out_path))
+    sem = yaml.safe_load(resolve(poses_path).read_text())
+    cfg = load_config(cfg_path, executor_path=exec_path)
+    ns = args.namespace or cfg.executor.namespace
+    smap = load_map(cfg.map_path)
     missing = [t for _, t in COMMANDS if t not in sem["poses"]]
     if missing:
         raise SystemExit(f"refusing: no scanned pose for {missing}; rerun the scan")
     sim = not args.real
-    robot = Robot(use_sim_time=sim, name="field_operator")
+    robot = Robot(use_sim_time=sim, name="field_operator", namespace=ns)
     node_log = (out / "clarify_node.log").open("w")
     proc = None
     rows, notes = [], []
     try:
-        dock = tuple(sem["dock"][k] for k in ("x", "y", "yaw"))
+        dock = tuple(sem["dock"][k] for k in ("x", "y", "yaw")) if "dock" in sem else None
         gt_dock = ground_truth() if sim else None
-        notes.append(f"initial pose {dock}; undock {start_from_dock(robot, dock)}")
+        if args.skip_dock_init:
+            notes.append("initial pose + undock skipped (--skip-dock-init)")
+        elif dock is not None:
+            notes.append(f"initial pose {dock}; undock {start_from_dock(robot, dock)}")
+        else:
+            raise SystemExit("no 'dock' entry in poses YAML; pass --skip-dock-init if ready")
         # the dialogue node, as started on the robot laptop (scripts/sim_chat.sh does the same)
         proc = subprocess.Popen(
             [
@@ -99,15 +130,17 @@ def main() -> None:
                 "-p",
                 f"use_sim_time:={str(sim).lower()}",
                 "-p",
-                f"executor_config:={args.executor}",
+                f"config:={cfg_path or ''}",
                 "-p",
-                f"poses:={args.poses}",
+                f"executor_config:={exec_path}",
+                "-p",
+                f"poses:={poses_path}",
                 "-p",
                 f"condition:={args.condition}",
                 "-p",
                 "answer_timeout_s:=120.0",
                 "-p",
-                "llm_cache:=data/llm_cache/field_gemini.jsonl",
+                f"llm_cache:={llm_cache}",
             ],
             stdout=node_log,
             stderr=subprocess.STDOUT,
@@ -206,7 +239,7 @@ def main() -> None:
             )
             pd.DataFrame(rows).to_csv(out / "runs_field.csv", index=False)
         back = "skipped"
-        if not args.no_dock:
+        if not args.no_dock and "pre_dock" in sem:
             pre = sem["pre_dock"]
             back = robot.navigate(pre["x"], pre["y"], pre["yaw"], timeout=600)
             back = f"pre-dock {back}, dock {robot.dock()}"
@@ -224,16 +257,20 @@ def main() -> None:
         manifest = {
             "label": rows[0]["label"] if rows else "",
             "map": sem.get("map"),
-            "poses": args.poses,
-            "executor": args.executor,
+            "poses": poses_path,
+            "executor": exec_path,
             "condition": args.condition,
-            "llm_model": load_config().llm.model,
+            "llm_model": cfg.llm.model,
             "commands": [list(c) for c in COMMANDS],
             "notes": notes,
             "return": back,
             "git_commit": git_commit(),
             "summary": summary,
-            "disclaimer": "Simulator run following the real-robot steps. No real robot was used.",
+            "disclaimer": (
+                "Real TurtleBot 4 run."
+                if args.real
+                else "Simulator run following the real-robot steps. No real robot was used."
+            ),
         }
         (out / "manifest_field.json").write_text(json.dumps(manifest, indent=1, default=str) + "\n")
         print(json.dumps(summary, indent=1))

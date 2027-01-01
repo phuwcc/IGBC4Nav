@@ -7,9 +7,34 @@ from PIL import Image
 
 from clarify_nav.config import load_config
 from clarify_nav.semantic_map import load_map
-from experiments.field_common import TOUR, Stop, compose, rel_to, room_at, tour_stops
+from experiments.field_common import (
+    TOUR,
+    Stop,
+    check_real_network,
+    compose,
+    rel_to,
+    room_at,
+    tour_stops,
+)
 from experiments.field_nav import COMMANDS, answer_text
 from experiments.field_semantic import GridMap, check
+
+
+def test_real_network_guard_blocks_loopback_dds(monkeypatch):
+    monkeypatch.setenv("FASTRTPS_DEFAULT_PROFILES_FILE", "/path/to/config/fastdds_udp.xml")
+    with pytest.raises(SystemExit, match="loopback-only"):
+        check_real_network()
+    monkeypatch.delenv("FASTRTPS_DEFAULT_PROFILES_FILE", raising=False)
+    check_real_network()
+
+
+def test_sim_route_scripts_refuse_real_flag():
+    import subprocess
+    import sys
+
+    for mod in ("experiments.field_scan", "experiments.field_teach"):
+        r = subprocess.run([sys.executable, "-m", mod, "--real"], capture_output=True, text=True)
+        assert r.returncode != 0 and "refusing --real" in r.stderr
 
 
 def test_tour_tags_every_place_once_inside_its_own_room():

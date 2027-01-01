@@ -1,0 +1,30 @@
+# Model configuration for a REAL building floor, keeping data/places.yaml untouched so the
+# frozen SHA-256 of the offline benchmark and unit tests never break.
+# Setup:
+#   cp data/places.yaml data/real_places.yaml   # then edit rooms, wings and landmarks of the real floor
+# scripts/real_chat.sh automatically selects this file when data/real_places.yaml exists.
+map_path: data/real_places.yaml
+attributes: [type, area, landmark]
+grounding:
+  ngram_min: 2
+  ngram_max: 4
+  alias_bonus: 0.3
+  attr_bonus: 0.25
+  min_match: 0.45
+  T: 0.1
+  max_candidates: 5
+  cand_margin: 0.35
+llm_grounding:
+  min_match: 0.45
+  T: 0.1
+  max_candidates: 5
+  cand_margin: 0.35
+policy:
+  tau: 0.8
+  delta: 0.05
+  eps: 0.1
+  max_turns: 2
+  split_min: 0.05
+llm: config/llm_gemini.yaml
+executor:
+  kind: real

@@ -40,9 +40,15 @@ def main() -> None:
     ap.add_argument("--only", nargs="*", default=None, help="teach only these rooms (tour order)")
     ap.add_argument("--out", default="results/field")
     ap.add_argument("--leg-timeout", type=float, default=300.0, help="wall seconds per Nav2 goal")
-    ap.add_argument("--real", action="store_true", help="real robot: wall time, no ground truth")
+    ap.add_argument("--real", action="store_true", help="not supported (sim floor-plan route)")
     ap.add_argument("--no-dock", action="store_true")
     args = ap.parse_args()
+    if args.real:
+        raise SystemExit(
+            "refusing --real: field_teach drives room coordinates hardcoded to the simulated "
+            "office floor plan. On a real robot, drive to each room and run "
+            "'python -m experiments.field_tag <place_id>' (see REAL_ROBOT_TODO.md)."
+        )
 
     out = ensure_dir(resolve(args.out))
     doc = load_tags()

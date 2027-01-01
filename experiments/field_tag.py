@@ -20,19 +20,24 @@ import yaml
 
 from clarify_nav.config import load_config, resolve
 from clarify_nav.semantic_map import load_map
-from experiments.field_common import TAGS, Robot, ensure_dir
+from experiments.field_common import TAGS, Robot, check_real_network, ensure_dir
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("place", nargs="?", help="place id, or dock / pre_dock")
+    ap.add_argument("--config", default=None, help="model config YAML (e.g. config/real.yaml)")
     ap.add_argument("--tags", default=TAGS)
     ap.add_argument("--map", default="maps/field_office")
+    ap.add_argument("--namespace", default="", help="robot namespace (e.g. /robot1)")
     ap.add_argument("--sim", action="store_true", help="use sim time")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
 
-    ids = [p.id for p in load_map(load_config().map_path).places]
+    cfg_path = args.config
+    if cfg_path is None and not args.sim and resolve("data/real_places.yaml").exists():
+        cfg_path = "config/real.yaml"
+    ids = [p.id for p in load_map(load_config(cfg_path).map_path).places]
     path = resolve(args.tags)
     doc = yaml.safe_load(path.read_text()) if path.exists() else None
     doc = doc or {
@@ -49,7 +54,9 @@ def main() -> None:
         return
     if args.place not in (*ids, "dock", "pre_dock"):
         raise SystemExit(f"unknown place {args.place!r}; ids: {ids}")
-    robot = Robot(use_sim_time=args.sim, name="field_tag")
+    if not args.sim:
+        check_real_network()
+    robot = Robot(use_sim_time=args.sim, name="field_tag", namespace=args.namespace)
     try:
         p = robot.pose(10.0)
     finally:

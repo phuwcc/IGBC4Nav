@@ -23,6 +23,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from clarify_nav.config import load_config
+from clarify_nav.nav_client import action_topic
 from clarify_nav.semantic_map import load_map
 
 
@@ -77,7 +79,7 @@ def auto(
     )
 
 
-def clicks(out: Path, ids: list[str]) -> None:
+def clicks(out: Path, ids: list[str], namespace: str = "") -> None:
     import rclpy
     from geometry_msgs.msg import PoseStamped
 
@@ -85,7 +87,10 @@ def clicks(out: Path, ids: list[str]) -> None:
     node = rclpy.create_node("export_poses")
     poses: dict = {}
     todo = list(ids)
-    print(f"Click '2D Goal Pose' in RViz for: {todo[0]}")
+    topic = action_topic(namespace, "goal_pose")
+    if not topic.startswith("/"):
+        topic = f"/{topic}"
+    print(f"Listening on {topic}. Click '2D Goal Pose' in RViz for: {todo[0]}")
 
     def cb(msg: PoseStamped) -> None:
         pid = todo.pop(0)
@@ -97,11 +102,11 @@ def clicks(out: Path, ids: list[str]) -> None:
             "yaw": round(yaw, 3),
         }
         print(f"  {pid}: {poses[pid]}")
-        write(out, poses, "recorded from RViz /goal_pose clicks")
+        write(out, poses, f"recorded from RViz {topic} clicks")
         if todo:
             print(f"Next: {todo[0]}")
 
-    node.create_subscription(PoseStamped, "/goal_pose", cb, 10)
+    node.create_subscription(PoseStamped, topic, cb, 10)
     while todo and rclpy.ok():
         rclpy.spin_once(node, timeout_sec=0.2)
     node.destroy_node()
@@ -119,12 +124,15 @@ def main() -> None:
     a.add_argument("--radius", type=float, default=8.0, help="max distance from spawn (m)")
     c = sub.add_parser("clicks")
     c.add_argument("--out", default=Path("data/sim_poses.yaml"), type=Path)
+    c.add_argument("--config", default=None, help="model config YAML (e.g. config/real.yaml)")
+    c.add_argument("--namespace", default="", help="robot namespace (e.g. /robot1)")
     c.add_argument("--ids", nargs="*", default=None)
     args = ap.parse_args()
     if args.mode == "auto":
         auto(args.map, args.out, args.clearance, tuple(args.spawn), args.radius)
     else:
-        clicks(args.out, args.ids or list(load_map().ids))
+        smap = load_map(load_config(args.config).map_path) if args.config else load_map()
+        clicks(args.out, args.ids or list(smap.ids), args.namespace)
 
 
 if __name__ == "__main__":
